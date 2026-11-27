@@ -198,6 +198,113 @@ namespace StockLens_Infrastructure.Migrations
                     b.ToTable("MarketTickerQuotes", (string)null);
                 });
 
+            modelBuilder.Entity("StockLens_DataLayer.Entities.SatelliteMonthlyEmission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double?>("BuiltUpPercent")
+                        .HasColumnType("float");
+
+                    b.Property<string>("CompanySymbol")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("FetchedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FromDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("HasValidNo2")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasValidRadar")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasValidSentinel2")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasValidSo2")
+                        .HasColumnType("bit");
+
+                    b.Property<double?>("HeatIntensity")
+                        .HasColumnType("float");
+
+                    b.Property<bool>("IsMonthClosed")
+                        .HasColumnType("bit");
+
+                    b.Property<double?>("MeanNo2")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("MeanNo2Micromol")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("MeanRadarVvDb")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("MeanSo2")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("MeanSo2Micromol")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Month")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
+
+                    b.Property<string>("MonthLabel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("No2SampleCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("No2Status")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("RadarSampleCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Sentinel2SampleCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SiteId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("So2SampleCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("So2Status")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("ToDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanySymbol", "Month")
+                        .HasDatabaseName("IX_SatelliteMonthlyEmissions_Symbol_Month");
+
+                    b.HasIndex("SiteId", "Month")
+                        .IsUnique()
+                        .HasDatabaseName("IX_SatelliteMonthlyEmissions_SiteId_Month");
+
+                    b.ToTable("SatelliteMonthlyEmissions", (string)null);
+                });
+
             modelBuilder.Entity("StockLens_DataLayer.Entities.Stock", b =>
                 {
                     b.Property<int>("Id")

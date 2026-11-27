@@ -58,6 +58,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   // Right Section Nav Action Toggles
   @Input() showAnnualReports: boolean = true;
+  @Input() showSatelliteMonitor: boolean = true;
   @Input() showSectors: boolean = true;
   @Input() showCompare: boolean = true;
   @Input() showNews: boolean = true;
@@ -104,6 +105,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   // Computed helper to detect active annual reports route
   isAnnualReportsActive = computed(() => {
     return this.router.url.startsWith('/annual-reports');
+  });
+
+  isSatelliteActive = computed(() => {
+    return this.router.url.startsWith('/satellite-monitor') || this.router.url.startsWith('/satellite');
   });
 
   ngOnInit(): void {
@@ -263,6 +268,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   navigateToAnnualReports(): void {
     this.router.navigate(['/annual-reports']);
+  }
+
+  navigateToSatellite(): void {
+    this.router.navigate(['/satellite-monitor']);
   }
 
   navigateToSectors(): void {

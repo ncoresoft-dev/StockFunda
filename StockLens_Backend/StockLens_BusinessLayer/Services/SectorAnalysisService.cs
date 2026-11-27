@@ -120,9 +120,13 @@ namespace StockLens_BusinessLayer.Services
         {
             var availableSectors = (await GetAvailableSectorsAsync(cancellationToken)).ToList();
 
-            // Select default sector dynamically from the first available sector
+            // Select default sector: "Financial Services" by default if available, else fallback to first available
+            var defaultSector = availableSectors.FirstOrDefault(s => s.Equals("Financial Services", StringComparison.OrdinalIgnoreCase))
+                ?? availableSectors.FirstOrDefault()
+                ?? "Financial Services";
+
             var selectedSector = string.IsNullOrWhiteSpace(sectorName)
-                ? (availableSectors.FirstOrDefault() ?? "Information Technology")
+                ? defaultSector
                 : sectorName.Trim();
 
             // Match case-insensitively with available sectors

@@ -24,6 +24,7 @@ namespace StockLens_Infrastructure.DataContext
         public DbSet<StockAnnualReport> StockAnnualReports => Set<StockAnnualReport>();
         public DbSet<MarketTickerQuote> MarketTickerQuotes => Set<MarketTickerQuote>();
         public DbSet<StockAnnouncement> StockAnnouncements => Set<StockAnnouncement>();
+        public DbSet<SatelliteMonthlyEmission> SatelliteMonthlyEmissions => Set<SatelliteMonthlyEmission>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -633,6 +634,27 @@ namespace StockLens_Infrastructure.DataContext
 
                 entity.HasIndex(a => new { a.Symbol, a.BroadcastDateTime })
                     .HasDatabaseName("IX_StockAnnouncements_Symbol_BroadcastDateTime");
+            });
+
+            // SatelliteMonthlyEmission configuration
+            modelBuilder.Entity<SatelliteMonthlyEmission>(entity =>
+            {
+                entity.ToTable("SatelliteMonthlyEmissions");
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.SiteId).HasMaxLength(100).IsRequired();
+                entity.Property(e => e.CompanySymbol).HasMaxLength(30).IsRequired();
+                entity.Property(e => e.Month).HasMaxLength(7).IsRequired();
+                entity.Property(e => e.MonthLabel).HasMaxLength(20).IsRequired();
+                entity.Property(e => e.No2Status).HasMaxLength(120);
+                entity.Property(e => e.So2Status).HasMaxLength(120);
+
+                entity.HasIndex(e => new { e.SiteId, e.Month })
+                    .IsUnique()
+                    .HasDatabaseName("IX_SatelliteMonthlyEmissions_SiteId_Month");
+
+                entity.HasIndex(e => new { e.CompanySymbol, e.Month })
+                    .HasDatabaseName("IX_SatelliteMonthlyEmissions_Symbol_Month");
             });
         }
     }

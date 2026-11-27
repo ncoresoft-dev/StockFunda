@@ -411,6 +411,7 @@
 /* ==========================================================================
    Navigation Buttons (Watchlist, Annual Reports, Sectors, Compare, News)
    ========================================================================== */
+.nav-satellite-btn,
 .nav-news-btn,
 .nav-sectors-btn,
 .nav-compare-btn {
@@ -487,6 +488,7 @@
 }
 
 .nav-reports-btn,
+.nav-satellite-btn,
 .nav-sectors-btn,
 .nav-compare-btn,
 .nav-news-btn {
@@ -496,6 +498,7 @@
 }
 
 .nav-reports-btn:hover,
+.nav-satellite-btn:hover,
 .nav-sectors-btn:hover,
 .nav-compare-btn:hover,
 .nav-news-btn:hover {
@@ -505,6 +508,7 @@
 }
 
 .nav-reports-btn.active,
+.nav-satellite-btn.active,
 .nav-sectors-btn.active,
 .nav-compare-btn.active,
 .nav-news-btn.active {
@@ -746,6 +750,9 @@
 :host-context(.light-theme) .nav-reports-btn,
 :host-context([data-theme="light"]) .nav-reports-btn,
 .cockpit-header.light-theme .nav-reports-btn,
+:host-context(.light-theme) .nav-satellite-btn,
+:host-context([data-theme="light"]) .nav-satellite-btn,
+.cockpit-header.light-theme .nav-satellite-btn,
 :host-context(.light-theme) .nav-sectors-btn,
 :host-context([data-theme="light"]) .nav-sectors-btn,
 .cockpit-header.light-theme .nav-sectors-btn,
@@ -767,6 +774,9 @@
 :host-context(.light-theme) .nav-reports-btn:hover,
 :host-context([data-theme="light"]) .nav-reports-btn:hover,
 .cockpit-header.light-theme .nav-reports-btn:hover,
+:host-context(.light-theme) .nav-satellite-btn:hover,
+:host-context([data-theme="light"]) .nav-satellite-btn:hover,
+.cockpit-header.light-theme .nav-satellite-btn:hover,
 :host-context(.light-theme) .nav-sectors-btn:hover,
 :host-context([data-theme="light"]) .nav-sectors-btn:hover,
 .cockpit-header.light-theme .nav-sectors-btn:hover,
@@ -787,6 +797,9 @@
 :host-context(.light-theme) .nav-reports-btn.active,
 :host-context([data-theme="light"]) .nav-reports-btn.active,
 .cockpit-header.light-theme .nav-reports-btn.active,
+:host-context(.light-theme) .nav-satellite-btn.active,
+:host-context([data-theme="light"]) .nav-satellite-btn.active,
+.cockpit-header.light-theme .nav-satellite-btn.active,
 :host-context(.light-theme) .nav-sectors-btn.active,
 :host-context([data-theme="light"]) .nav-sectors-btn.active,
 .cockpit-header.light-theme .nav-sectors-btn.active,
@@ -907,6 +920,7 @@
     display: none;
   }
 
+  .nav-satellite-btn,
   .nav-news-btn,
   .nav-sectors-btn,
   .nav-compare-btn {

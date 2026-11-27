@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subscription, timer } from 'rxjs';
 import { formatNumber, formatPercent, formatCurrency, formatCrores } from '../../utils/formatters.util';
 import { StockNewsService } from '../../services/stock-news.service';
@@ -58,7 +58,8 @@ export type OverviewTabType = 'overview' | 'quarters' | 'ownership' | 'news' | '
     StockCashflowCardComponent,
     StockAssetGrowthCardComponent,
     AdminAnnualReportModalComponent,
-    HeaderComponent
+    HeaderComponent,
+    RouterModule
   ],
   templateUrl: './stock-dashboard.component.html',
   styleUrl: './stock-dashboard.component.css'
@@ -218,7 +219,7 @@ export class StockDashboardComponent implements OnInit, OnDestroy {
 
     // 1. Check if user is scrolled near the bottom of the scroll container
     const isAtBottom = (container.scrollHeight - container.scrollTop - container.clientHeight) < 80;
-    
+
     // 2. Check if Annual Report section is prominently visible on screen
     const reportsEl = document.getElementById('section-reports');
     const isReportsVisible = reportsEl ? (reportsEl.getBoundingClientRect().top - containerRect.top <= containerRect.height * 0.6) : false;
@@ -549,7 +550,7 @@ export class StockDashboardComponent implements OnInit, OnDestroy {
     const symbol = this.selectedSymbol();
     const exchange = this.selectedExchange();
     if (!symbol) return;
-    
+
     this.isPeersLoading.set(true);
     this.hasPeersError.set(false);
 
@@ -597,7 +598,7 @@ export class StockDashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  
+
 
   getEvaluation(): StockHealthScoreResponse {
     const existing = this.evaluationResponse();
@@ -1226,6 +1227,24 @@ export class StockDashboardComponent implements OnInit, OnDestroy {
   getHeadquarters(): string {
     const overview = this.companyOverview();
     return overview?.headquarters || overview?.city || '—';
+  }
+
+  getSatelliteSiteId(): string | null {
+    const sym = this.selectedSymbol().toUpperCase();
+    switch (sym) {
+      case 'RELIANCE':
+        return 'reliance-jamnagar';
+      case 'IOC':
+        return 'ioc-panipat';
+      case 'BPCL':
+        return 'bpcl-kochi';
+      case 'TATASTEEL':
+        return 'tata-steel-kalinganagar';
+      case 'JSWSTEEL':
+        return 'jsw-steel-vijayanagar';
+      default:
+        return null;
+    }
   }
 
   getWebsiteUrl(): string {

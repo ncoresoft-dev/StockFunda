@@ -1,0 +1,873 @@
+<div class="satellite-page-container">
+  <!-- Top Cockpit Navigation Bar -->
+  <app-header class="is-sticky" pageTag="Satellite Monitor" tagline="EARTH OBSERVATION & INDUSTRIAL ACTIVITY"
+    [showSearch]="true" [showBackButton]="true"
+    [backButtonText]="'Back to ' + (selectedSite().companySymbol || 'RELIANCE')"
+    [backButtonUrl]="'/stock/' + (selectedSite().companySymbol || 'RELIANCE')"
+    [isLoading]="isImageLoading() || chartState() === 'loading' || isRefreshing()">
+  </app-header>
+
+  <main class="satellite-main-content">
+    <!-- Sector Filter & Monitored Company / Facility Tabs -->
+    @if (sites().length > 0) {
+    <div class="sector-facility-bar">
+      <div class="sector-filter-row" role="group" aria-label="Filter by Sector">
+        <span class="sector-filter-label">Sector:</span>
+        @for (sec of availableSectors(); track sec) {
+        <button type="button" class="sector-pill-btn" [class.active]="selectedSector() === sec"
+          (click)="onSectorChange(sec)">
+          <span>{{ sec === 'All' ? 'All Sectors' : sec }}</span>
+          <span class="sector-count">{{ getSiteCountForSector(sec) }}</span>
+        </button>
+        }
+      </div>
+
+      <nav class="facility-tabs-bar" role="tablist" aria-label="Monitored Industrial Facilities">
+        @for (site of filteredSites(); track site.id) {
+        <button type="button" role="tab" class="facility-tab-btn" [class.active]="selectedSite().id === site.id"
+          [attr.aria-selected]="selectedSite().id === site.id"
+          (click)="onSiteChange(site.id)">
+          <span class="facility-tab-symbol">{{ site.companySymbol }}</span>
+          <span class="facility-tab-name">{{ site.name }}</span>
+          <span class="facility-tab-sector" [class.steel]="(site.sector || '').toLowerCase().includes('steel')">
+            {{ site.sector || 'Oil & Gas' }}
+          </span>
+        </button>
+        }
+      </nav>
+    </div>
+    }
+
+    <!-- Top Site Summary & Control Bar -->
+    <section class="site-header-card">
+      <div class="site-header-left">
+        <div class="site-badge-group">
+          <span class="satellite-pill">
+            <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path
+                d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14M16.24 7.76a6 6 0 0 1 0 8.48M7.76 7.76a6 6 0 0 0 0 8.48">
+              </path>
+            </svg>
+            Mapbox Satellite & Aerial AI
+          </span>
+          <span class="sector-pill" [class.steel]="isSteelSite()">
+            {{ isSteelSite() ? '⚒️ Steel/Metals' : '🏭 Oil & Gas' }}
+          </span>
+          <span class="live-dot-badge">
+            <span class="pulse-dot"></span> Earth Observation Live
+          </span>
+        </div>
+
+        <div class="site-titles">
+          <h1 class="site-title">
+            {{ selectedSite().name }}
+          </h1>
+          <p class="site-desc">
+            {{ selectedSite().description }}
+          </p>
+        </div>
+
+        <!-- Meta Info Pills -->
+        <div class="site-metadata-row">
+          @if (selectedSite().companySymbol) {
+          <a [routerLink]="['/stock', selectedSite().companySymbol]" class="meta-pill link-pill"
+            title="View Equity Intelligence for {{ selectedSite().companySymbol }}">
+            <span class="meta-label">Ticker:</span>
+            <span class="meta-val font-semibold">{{ selectedSite().companySymbol }}</span>
+            <svg class="mini-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+          }
+
+          <div class="meta-pill" title="Target AOI Bounding Box [minLon, minLat, maxLon, maxLat]">
+            <span class="meta-label">BBox (WGS84):</span>
+            <span class="meta-val font-mono">
+              {{ (selectedSite().boundingBox || [69.820, 22.300, 69.910, 22.390]).join(', ') }}
+            </span>
+          </div>
+
+          <div class="meta-pill">
+            <span class="meta-label">Satellites:</span>
+            <span class="meta-val">High-Resolution Static Satellite (0.5m Optical)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Refresh Button -->
+      <div class="site-header-right">
+        <button type="button" class="btn-refresh" [disabled]="isRefreshing()" (click)="refreshData()"
+          title="Force fresh query from Copernicus APIs">
+          <svg class="refresh-icon" [class.spinning]="isRefreshing()" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+          </svg>
+          <span>{{ isRefreshing() ? 'Refreshing...' : 'Refresh Feed' }}</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Image / Map Error Banner -->
+    @if (errorMessage()) {
+    <section class="error-banner" role="alert">
+      <div class="error-header">
+        <div class="error-icon-box">
+          @if (errorType() === 'credentials') {
+          🔑
+          } @else if (errorType() === 'ratelimit') {
+          ⏳
+          } @else {
+          ⚠️
+          }
+        </div>
+        <div class="error-text-group">
+          <h3 class="error-title">
+            @if (errorType() === 'credentials') {
+            Mapbox API Configuration Required
+            } @else if (errorType() === 'ratelimit') {
+            Rate Limit Exceeded (HTTP 429)
+            } @else {
+            Failed to Retrieve Satellite Imagery
+            }
+          </h3>
+          <p class="error-message-text">{{ errorMessage() }}</p>
+        </div>
+        <button type="button" class="btn-retry" (click)="retryImage()">
+          Retry Image
+        </button>
+      </div>
+
+      @if (errorType() === 'credentials') {
+      <div class="credentials-guide-box">
+        <div class="guide-title">⚙️ Quick Setup Guide:</div>
+        <p class="guide-text">
+          The backend requires a Mapbox public access token to generate high-resolution static satellite imagery.
+          You can get a free access token at
+          <a href="https://account.mapbox.com" target="_blank" rel="noopener" class="guide-link">mapbox.com</a> (50,000
+          free requests per month).
+        </p>
+        <div class="guide-code-box">
+          <div class="code-line">
+            <code>dotnet user-secrets set "Mapbox:AccessToken" "&lt;YOUR_MAPBOX_TOKEN&gt;" --project StockLens_API</code>
+          </div>
+          <div class="code-comment"># Or configure "Mapbox:AccessToken" in appsettings.json</div>
+        </div>
+      </div>
+      }
+    </section>
+    }
+
+    <!-- Main Content Grid (Map & NO2 Chart load independently so map/detections stay usable) -->
+    <!-- Syncing / Error Banner -->
+    @if (syncStatus(); as st) {
+      @if (st.state === 'Syncing') {
+      <div class="sync-status-banner syncing" role="status">
+        <span class="sync-spinner"></span>
+        <span>Satellite data syncing ({{ st.monthsDone }}/{{ st.monthsTotal }} months)</span>
+      </div>
+      } @else if (st.lastError) {
+      <div class="sync-status-banner sync-error" role="alert">
+        <span>⚠️ Satellite sync failed: {{ st.lastError }}</span>
+        <button type="button" class="btn-retry-sync" (click)="retrySync()" [disabled]="isRefreshing()">
+          Retry
+        </button>
+      </div>
+      }
+    }
+
+    <div class="satellite-grid">
+      <!-- 1. LEFT CARD: Recent Satellite Image -->
+      <article class="card satellite-image-card">
+        <div class="card-header">
+          <div class="card-title-stack">
+            <div class="card-title-group">
+              <h2 class="card-title">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                Recent Satellite Image
+              </h2>
+              <span class="sensor-badge">{{ satelliteImage()?.sensorType || 'High-Res Aerial (0.5m)' }}</span>
+              @if (isOilGasSite()) {
+                @if (detection()) {
+                <span class="chip-btn chip-tank active">
+                  🔵 Tanks ({{ filteredDetectedObjects().length }})
+                </span>
+                } @else if (isDetecting()) {
+                <span class="chip-btn chip-tank active">
+                  🔵 Scanning Tanks...
+                </span>
+                }
+              } @else {
+              <span class="sector-no-detect-badge">
+                Object detection not available for this sector
+              </span>
+              }
+            </div>
+
+            @if (isOilGasSite()) {
+              @if (detection()?.summary) {
+              <p class="detection-header-subtitle">{{ detection()?.summary }}</p>
+              } @else if (isDetecting()) {
+              <p class="detection-header-subtitle">
+                Scanning 4×4 zoomed tiles to count oil storage tanks...
+              </p>
+              }
+            }
+          </div>
+
+          <div class="card-actions">
+            <!-- Mode Toggle: Interactive HD Map vs Static Capture -->
+            <div class="view-mode-toggle" title="Switch between Live HD Dynamic Map and Static Capture">
+              <button type="button" class="btn-mode" [class.active]="viewMode() === 'interactive'"
+                (click)="setViewMode('interactive')">
+                🗺️ Live HD Map
+              </button>
+              <button type="button" class="btn-mode" [class.active]="viewMode() === 'static'"
+                (click)="setViewMode('static')">
+                📷 Static
+              </button>
+            </div>
+
+            <!-- Detection Toggle Button (Oil & Gas sites only) -->
+            @if (isOilGasSite()) {
+            <button type="button" class="btn-detection-toggle" [class.active]="showDetections()"
+              (click)="toggleDetections()" title="Toggle AI Object Detection Overlays">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="4"></circle>
+                <line x1="4.93" y1="4.93" x2="9.17" y2="9.17"></line>
+                <line x1="14.83" y1="14.83" x2="19.07" y2="19.07"></line>
+                <line x1="14.83" y1="9.17" x2="19.07" y2="4.93"></line>
+                <line x1="4.93" y1="19.07" x2="9.17" y2="14.83"></line>
+              </svg>
+              <span>{{ showDetections() ? 'Detections ON' : 'Detections OFF' }}</span>
+            </button>
+            }
+
+            <button type="button" class="btn-icon" (click)="openImageModal()" title="View Fullscreen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+            <button type="button" class="btn-icon" (click)="downloadImage()"
+              [disabled]="!satelliteImage()?.imageDataUrl" title="Download Image">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Image Preview Container with Zoom & Pan / Interactive Map -->
+        <div class="image-viewer-box" [class.interactive-mode]="viewMode() === 'interactive'"
+          (wheel)="viewMode() === 'static' ? onCardWheel($event) : null"
+          (mousedown)="viewMode() === 'static' ? onCardMouseDown($event) : null"
+          (mousemove)="viewMode() === 'static' ? onCardMouseMove($event) : null"
+          (mouseup)="viewMode() === 'static' ? onCardMouseUp() : null"
+          (mouseleave)="viewMode() === 'static' ? onCardMouseUp() : null"
+          (dblclick)="viewMode() === 'static' ? onCardDoubleClick($event) : null"
+          [class.is-draggable]="viewMode() === 'static' && cardZoom() > 1">
+
+          @if (viewMode() === 'interactive') {
+          <div class="interactive-map-wrapper">
+            <div id="mapboxCardMap" class="mapbox-card-map"></div>
+          </div>
+          } @else {
+          <!-- Floating Zoom Toolbar -->
+          @if (satelliteImage()?.imageDataUrl) {
+          <div class="zoom-toolbar" (click)="$event.stopPropagation()">
+            <button type="button" class="zoom-btn" (click)="zoomInCard($event)" title="Zoom In (+)"
+              [disabled]="cardZoom() >= 4">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="11" y1="8" x2="11" y2="14"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+            </button>
+
+            <span class="zoom-indicator" (click)="resetCardZoom($event)" title="Click to Reset Zoom">
+              {{ Math.round(cardZoom() * 100) }}%
+            </span>
+
+            <button type="button" class="zoom-btn" (click)="zoomOutCard($event)" title="Zoom Out (-)"
+              [disabled]="cardZoom() <= 1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+            </button>
+
+            @if (cardZoom() > 1) {
+            <button type="button" class="zoom-btn reset-btn" (click)="resetCardZoom($event)" title="Reset Zoom (100%)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+            </button>
+            }
+          </div>
+          }
+
+          @if (satelliteImage()?.imageDataUrl) {
+          <div class="img-zoom-wrapper"
+            [style.transform]="'translate(' + cardPan().x + 'px, ' + cardPan().y + 'px) scale(' + cardZoom() + ')'">
+            <img [src]="satelliteImage()!.imageDataUrl" [alt]="selectedSite().name" class="satellite-img"
+              draggable="false" (click)="cardZoom() === 1 ? openImageModal() : null" />
+
+            <!-- Interactive Structure Detection Boxes Overlay -->
+            @if (isOilGasSite() && showDetections() && detection()) {
+            <div class="detection-overlay-container" (click)="$event.stopPropagation()">
+              @for (obj of filteredDetectedObjects(); track obj.id) {
+              <div class="detection-box cat-tank" [class.is-selected]="selectedDetectedObject()?.id === obj.id"
+                [style.left.%]="obj.x" [style.top.%]="obj.y" [style.width.%]="obj.width" [style.height.%]="obj.height"
+                (click)="selectObject(obj, $event)"
+                [title]="obj.label + (obj.description ? ' - ' + obj.description : '')">
+                <span class="box-label">{{ obj.label }}</span>
+              </div>
+              }
+            </div>
+            }
+          </div>
+
+          <!-- Overlay Badges -->
+          <div class="img-overlay-bottom" (click)="$event.stopPropagation()">
+            <div class="overlay-tag">
+              <span class="dot green"></span>
+              <span>Max Cloud: ≤ {{ satelliteImage()?.cloudCoverage || 20 }}%</span>
+            </div>
+            <div class="overlay-tag">
+              <span>Dimensions: {{ satelliteImage()?.width || 512 }}×{{ satelliteImage()?.height || 512 }}px</span>
+            </div>
+          </div>
+          } @else if (isImageLoading()) {
+          <div class="no-image-placeholder">
+            <div class="skeleton-spinner"></div>
+            <div class="placeholder-title">Loading Satellite Image...</div>
+          </div>
+          } @else {
+          <div class="no-image-placeholder">
+            <div class="placeholder-icon">🛰️</div>
+            <div class="placeholder-title">No Image Available</div>
+            <p class="placeholder-sub">
+              Configure Mapbox access token in appsettings.json or click refresh to retrieve satellite imagery.
+            </p>
+          </div>
+          }
+          }
+        </div>
+
+        <!-- Selected Object Inspector (only shown when a tank box is clicked in Static mode) -->
+        @if (selectedDetectedObject()) {
+        <div class="selected-object-card" style="margin-top: 0.75rem;">
+          <div class="selected-obj-header">
+            <div class="obj-title-group">
+              <span class="obj-dot" [class]="'dot-' + selectedDetectedObject()!.category"></span>
+              <strong>{{ selectedDetectedObject()!.label }}</strong>
+              <span class="obj-conf">{{ Math.round(selectedDetectedObject()!.confidence * 100) }}% confidence</span>
+            </div>
+            <button type="button" class="btn-obj-close" (click)="selectObject(null, $event)">✕</button>
+          </div>
+          @if (selectedDetectedObject()!.description) {
+          <p class="obj-desc">{{ selectedDetectedObject()!.description }}</p>
+          }
+        </div>
+        }
+
+        <!-- Image Meta Footer -->
+        <div class="image-meta-footer">
+          <div class="footer-meta-item">
+            <span class="meta-label">Imagery Source:</span>
+            <span class="meta-value">High-Resolution Static Optical Basemap (0.5m)</span>
+          </div>
+          <div class="footer-meta-item">
+            <span class="meta-label">Detection Model:</span>
+            <span class="meta-value">Roboflow Aerial AI & GIS Validation</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. RIGHT CARD: Satellite NO2 Emission Trend -->
+      <article class="card satellite-chart-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">
+              <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              {{ activeSignalTab() === 'furnaceHeat' ? 'Furnace Heat Trend (Experimental)' : 'Satellite NO₂ Emission Trend' }}
+            </h2>
+            @if (activeSignalTab() === 'no2') {
+            <span class="sensor-badge purple">
+              {{ no2Series()?.usesBackgroundSubtraction ? 'Background-corrected (1 control box)' : 'Site NO₂' }} · 24M Overlay
+            </span>
+            } @else {
+            <span class="sensor-badge purple"
+              title="Counts very bright SWIR pixels inside the plant area. Not a direct measure of production.">
+              Sentinel-2 B12 Hot Pixels · Core Plant Box
+            </span>
+            }
+            <div class="methodology-anchor">
+              <button type="button" class="btn-methodology-info" (click)="toggleMethodologyPopover()"
+                [attr.aria-expanded]="isMethodologyOpen()" title="Methodology & limits">
+                ⓘ Methodology &amp; limits
+              </button>
+              @if (isMethodologyOpen()) {
+              <div class="methodology-popover" role="dialog" aria-label="Methodology and limits">
+                <div class="methodology-popover-header">
+                  <strong>Methodology &amp; limits</strong>
+                  <button type="button" class="btn-popover-close" (click)="isMethodologyOpen.set(false)"
+                    aria-label="Close">✕</button>
+                </div>
+                <ul class="methodology-list">
+                  <li><strong>24-month comparison window:</strong> Compares the latest 12 complete months against the same calendar months one year earlier (last 24 complete months total).</li>
+                  <li><strong>Background correction:</strong> Subtracts NO₂ over one nearby background control box from the plant area reading (daily Sentinel-5P observations with qa_value &gt; 0.75; minimum {{ no2Series()?.minValidDaysPerMonth ?? 8 }} valid days/month).</li>
+                  @if (hasFurnaceHeat()) {
+                  <li><strong>Furnace heat (experimental):</strong> Uses Sentinel-2 SWIR band B12 (20 m pixels) comparing a tight plant box against a nearby rural background box, with SCL cloud/shadow/water masking and a one-year reference. Limits: monsoon clouds, dry bare soil in spring, and small furnaces below 20 m pixel scale.</li>
+                  }
+                  <li><strong>Known limits:</strong> Monsoon cloud cover leaves gaps; comparison relies on a single prior-year reference; windblown plumes can elevate the control box (months above its 90th percentile are marked unreliable).</li>
+                </ul>
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (hasFurnaceHeat()) {
+        <div class="signal-toggle-bar" role="tablist" aria-label="Signal View Toggle">
+          <button type="button" role="tab" class="signal-toggle-btn"
+            [class.active]="activeSignalTab() === 'no2'"
+            [attr.aria-selected]="activeSignalTab() === 'no2'"
+            (click)="selectSignalTab('no2')">
+            <span>NO₂</span>
+          </button>
+          <button type="button" role="tab" class="signal-toggle-btn"
+            [class.active]="activeSignalTab() === 'furnaceHeat'"
+            [attr.aria-selected]="activeSignalTab() === 'furnaceHeat'"
+            title="Counts very bright SWIR pixels inside the plant area. Not a direct measure of production."
+            (click)="selectSignalTab('furnaceHeat')">
+            <span>Furnace heat</span>
+            <span class="tab-exp-pill">Experimental</span>
+          </button>
+        </div>
+        }
+
+        @if (activeSignalTab() === 'no2') {
+        <!-- Plain-English Summary Card (NO2) -->
+        @if (chartState() === 'ready' && no2Series()?.activitySignal; as sig) {
+        <div class="overlay-summary-card">
+          <div class="overlay-summary-top">
+            <span class="overlay-summary-headline">{{ sig.label }}</span>
+            <span class="overlay-summary-based">{{ sig.basedOnMonthsText }}</span>
+          </div>
+          @if (sig.summary) {
+          <p class="overlay-summary-breakdown">{{ sig.summary }}</p>
+          }
+        </div>
+        }
+
+        <!-- Chart Area (NO2) -->
+        <div class="chart-canvas-container">
+          @if (chartState() === 'loading' || chartState() === 'idle') {
+          <div class="chart-loading-skeleton" role="status" aria-live="polite">
+            <div class="skeleton-shimmer"></div>
+            <div class="skeleton-text-overlay">
+              <div class="skeleton-spinner"></div>
+              <p class="chart-loading-message">
+                Fetching satellite data for {{ selectedSite().name }}. First time for a new company can take a few minutes.
+              </p>
+              <span class="chart-elapsed-counter">{{ chartElapsedSeconds() }}s</span>
+            </div>
+          </div>
+          } @else if (chartState() === 'error') {
+          <div class="chart-error-box" role="alert">
+            <div class="placeholder-icon">⚠️</div>
+            <div class="placeholder-title">Failed to load satellite NO₂ data</div>
+            <p class="placeholder-sub">{{ chartError() || 'Unable to load satellite NO₂ data.' }}</p>
+            <button type="button" class="btn-retry-sync" (click)="retryChart()">
+              Retry
+            </button>
+          </div>
+          } @else if (chartState() === 'empty') {
+          <div class="no-chart-placeholder">
+            <div class="placeholder-icon">🛰️</div>
+            <div class="placeholder-title">No data available for this site</div>
+          </div>
+          } @else if (chartState() === 'ready' && no2Series() && no2Series()!.points.length > 0) {
+          <highcharts-chart [options]="chartOptions" [(update)]="updateChartFlag" [oneToOne]="true"
+            style="width: 100%; height: 340px; display: block;">
+          </highcharts-chart>
+          }
+        </div>
+
+        @if (chartState() === 'ready' && no2Series() && no2Series()!.points.length > 0) {
+        <div class="bar-color-legend">
+          <span class="legend-item"><span class="legend-swatch this-year"></span> This year (last 12 months)</span>
+          <span class="legend-item"><span class="legend-swatch last-year"></span> Last year (1 year earlier)</span>
+          <span class="legend-item"><span class="legend-dot this-year-dot"></span> Reliable reading</span>
+          <span class="legend-item"><span class="legend-dot unreliable"></span> Reading not reliable</span>
+        </div>
+        }
+
+        <!-- Chart Subtitle / Footnote -->
+        <div class="chart-footnote">
+          <span class="info-icon">ℹ️</span>
+          <span>
+            <strong>How to read:</strong> Each month is compared with the same month a year earlier. Grey hollow dots = reading not reliable. Satellite proxy, not actual production.
+          </span>
+        </div>
+        } @else {
+        <!-- Furnace Heat View (Experimental) -->
+        @if (heatState() === 'ready' && heatSeries()?.activitySignal; as hSig) {
+        <div class="overlay-summary-card"
+          title="Counts very bright SWIR pixels inside the plant area. Not a direct measure of production.">
+          <div class="overlay-summary-top">
+            <span class="overlay-summary-headline">{{ hSig.label }}</span>
+            <span class="overlay-summary-based">{{ hSig.basedOnMonthsText }}</span>
+          </div>
+          @if (hSig.summary) {
+          <p class="overlay-summary-breakdown">{{ hSig.summary }}</p>
+          }
+          <span class="heat-caveat-note">
+            Counts very bright SWIR pixels inside the plant area. Not a direct measure of production.
+          </span>
+        </div>
+        }
+
+        <div class="chart-canvas-container">
+          @if (heatState() === 'loading' || heatState() === 'idle') {
+          <div class="chart-loading-skeleton" role="status" aria-live="polite">
+            <div class="skeleton-shimmer"></div>
+            <div class="skeleton-text-overlay">
+              <div class="skeleton-spinner"></div>
+              <p class="chart-loading-message">Fetching furnace heat data...</p>
+              <span class="chart-elapsed-counter">{{ heatElapsedSeconds() }}s</span>
+            </div>
+          </div>
+          } @else if (heatState() === 'error') {
+          <div class="chart-error-box" role="alert">
+            <div class="placeholder-icon">⚠️</div>
+            <div class="placeholder-title">Failed to load furnace heat data</div>
+            <p class="placeholder-sub">{{ heatError() || 'Unable to load furnace heat data.' }}</p>
+            <button type="button" class="btn-retry-sync" (click)="retryHeat()">
+              Retry
+            </button>
+          </div>
+          } @else if (heatState() === 'empty') {
+          <div class="no-chart-placeholder">
+            <div class="placeholder-icon">🛰️</div>
+            <div class="placeholder-title">No data available for this site</div>
+          </div>
+          } @else if (heatState() === 'ready' && heatSeries() && heatSeries()!.points.length > 0) {
+          <highcharts-chart [options]="heatChartOptions" [(update)]="updateHeatChartFlag" [oneToOne]="true"
+            style="width: 100%; height: 340px; display: block;">
+          </highcharts-chart>
+          }
+        </div>
+
+        @if (heatState() === 'ready' && heatSeries() && heatSeries()!.points.length > 0) {
+        <div class="bar-color-legend">
+          <span class="legend-item"><span class="legend-swatch heat-plant"></span> Plant area (last 12 months)</span>
+          <span class="legend-item"><span class="legend-swatch last-year"></span> Same months a year earlier</span>
+          <span class="legend-item"><span class="legend-swatch heat-control"></span> Background area</span>
+          <span class="legend-item"><span class="legend-dot unreliable"></span> Reading not reliable</span>
+        </div>
+        }
+
+        <div class="chart-footnote">
+          <span class="info-icon">ℹ️</span>
+          <span>
+            <strong>How to read:</strong> Counts very bright SWIR pixels inside the plant area. It shows whether furnaces are active, not how much was produced. Each month is compared with the same month a year earlier. Satellite proxy, not actual production.
+          </span>
+        </div>
+        }
+      </article>
+    </div>
+
+    <!-- vs Revenue tab hidden for now -->
+
+    <!-- 3. BOTTOM SECTION: Monthly Overlay Log Table -->
+    @if (activeSignalTab() === 'no2' && chartState() === 'ready') {
+    <section class="card table-card">
+      <div class="table-card-header">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path>
+            </svg>
+            Monthly NO₂ Overlay Log (Last 12 Months vs 1 Year Earlier)
+          </h2>
+          <span class="record-counter">
+            {{ filteredPoints().length }} records
+          </span>
+        </div>
+
+        <div class="filter-pills">
+          <button type="button" class="filter-pill" [class.active]="tableFilter() === 'validOnly'"
+            (click)="tableFilter.set('validOnly')">
+            Valid Readings Only ({{ no2Series()?.validMonths || 0 }})
+          </button>
+          <button type="button" class="filter-pill" [class.active]="tableFilter() === 'all'"
+            (click)="tableFilter.set('all')">
+            All Months ({{ no2Series()?.totalMonths || 0 }})
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive-box">
+        <table class="satellite-data-table">
+          <thead>
+            <tr>
+              <th class="col-month">Month</th>
+              <th class="col-scaled">This Year (µmol/m²)</th>
+              <th class="col-scaled">Last Year (µmol/m²)</th>
+              <th class="col-scaled">Difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (filteredPoints().length > 0) {
+            @for (pt of filteredPoints(); track pt.month) {
+            <tr [class.empty-row]="!pt.hasValidData">
+              <td class="col-month font-semibold">
+                <span class="month-primary">{{ pt.monthLabel }}</span>
+                <span class="month-secondary font-mono">{{ pt.month }}</span>
+              </td>
+
+              <td class="col-scaled">
+                @if (pt.hasValidData && pt.siteSignalMicromol !== null && pt.siteSignalMicromol !== undefined) {
+                <span class="micromol-val">{{ formatMicromol(pt.siteSignalMicromol) }}</span>
+                <span class="unit-tag">{{ pt.validDaysCount }}d valid</span>
+                  @if (pt.isUnreliable) {
+                  <span class="na-pill" [title]="pt.unreliableReason || 'Reading not reliable'">Reading not reliable</span>
+                  }
+                } @else {
+                <span class="na-pill">☁️ No data (clouds) ({{ pt.validDaysCount }}/{{ no2Series()?.minValidDaysPerMonth ?? 8 }}d)</span>
+                }
+              </td>
+
+              <td class="col-scaled">
+                @if (pt.lastYearHasValidData && pt.lastYearSiteSignalMicromol !== null && pt.lastYearSiteSignalMicromol !== undefined) {
+                <span class="micromol-val">{{ formatMicromol(pt.lastYearSiteSignalMicromol) }}</span>
+                <span class="unit-tag">{{ pt.lastYearValidDaysCount }}d valid</span>
+                  @if (pt.lastYearIsUnreliable) {
+                  <span class="na-pill" [title]="pt.lastYearUnreliableReason || 'Reading not reliable'">Reading not reliable</span>
+                  }
+                } @else {
+                <span class="na-pill">☁️ No data (clouds) ({{ pt.lastYearValidDaysCount }}/{{ no2Series()?.minValidDaysPerMonth ?? 8 }}d)</span>
+                }
+              </td>
+
+              <td class="col-scaled">
+                @if (pt.diffPercent !== null && pt.diffPercent !== undefined) {
+                <span class="micromol-val">{{ formatSignedPercent(pt.diffPercent) }}</span>
+                } @else {
+                <span class="na-pill">—</span>
+                }
+              </td>
+            </tr>
+            }
+            } @else {
+            <tr>
+              <td colspan="4" class="table-empty-message">
+                No records found matching the active filter.
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    } @else if (activeSignalTab() === 'furnaceHeat' && heatState() === 'ready') {
+    <section class="card table-card">
+      <div class="table-card-header">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path>
+            </svg>
+            Monthly Furnace Heat Log (Last 12 Months vs 1 Year Earlier)
+          </h2>
+          <span class="record-counter">
+            {{ filteredHeatPoints().length }} records
+          </span>
+        </div>
+      </div>
+
+      <div class="table-responsive-box">
+        <table class="satellite-data-table">
+          <thead>
+            <tr>
+              <th class="col-month">Month</th>
+              <th class="col-scaled">This Year Hot Pixels (Valid %)</th>
+              <th class="col-scaled">Last Year Hot Pixels</th>
+              <th class="col-scaled">Difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pt of filteredHeatPoints(); track pt.month) {
+            <tr [class.empty-row]="!pt.hasValidData">
+              <td class="col-month font-semibold">
+                <span class="month-primary">{{ pt.monthLabel }}</span>
+                <span class="month-secondary font-mono">{{ pt.month }}</span>
+              </td>
+              <td class="col-scaled">
+                @if (pt.hotPixelCount !== null && pt.hotPixelCount !== undefined) {
+                <span class="micromol-val">{{ pt.hotPixelCount }}</span>
+                <span class="unit-tag">{{ pt.validPixelPercent ?? 0 }}% valid px</span>
+                  @if (!pt.hasValidData) {
+                  <span class="na-pill">Fewer than 50% valid pixels</span>
+                  }
+                } @else {
+                <span class="na-pill">☁️ No data (clouds)</span>
+                }
+              </td>
+              <td class="col-scaled">
+                @if (pt.lastYearHotPixelCount !== null && pt.lastYearHotPixelCount !== undefined) {
+                <span class="micromol-val">{{ pt.lastYearHotPixelCount }}</span>
+                <span class="unit-tag">{{ pt.lastYearValidPixelPercent ?? 0 }}% valid px</span>
+                } @else {
+                <span class="na-pill">☁️ No data (clouds)</span>
+                }
+              </td>
+              <td class="col-scaled">
+                @if (pt.diffPercent !== null && pt.diffPercent !== undefined) {
+                <span class="micromol-val">{{ formatSignedPercent(pt.diffPercent) }}</span>
+                } @else {
+                <span class="na-pill">—</span>
+                }
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    }
+  </main>
+
+  <!-- Fullscreen Image / Live Map Modal Preview -->
+  @if (isImageModalOpen()) {
+  <div class="modal-backdrop" (click)="closeImageModal()">
+    <div class="modal-dialog" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3>{{ selectedSite().name }} — High-Resolution Aerial</h3>
+          <span class="modal-sub">Optical Satellite & Structure Detection View</span>
+        </div>
+        <div class="modal-actions-right">
+          <div class="view-mode-toggle" title="Switch between Live HD Dynamic Map and Static Capture">
+            <button type="button" class="btn-mode" [class.active]="viewMode() === 'interactive'"
+              (click)="setViewMode('interactive')">
+              🗺️ Live HD Map
+            </button>
+            <button type="button" class="btn-mode" [class.active]="viewMode() === 'static'"
+              (click)="setViewMode('static')">
+              📷 Static
+            </button>
+          </div>
+          <button type="button" class="btn-modal-close" (click)="closeImageModal()" aria-label="Close">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div class="modal-body" (wheel)="viewMode() === 'static' ? onModalWheel($event) : null"
+        (mousedown)="viewMode() === 'static' ? onModalMouseDown($event) : null"
+        (mousemove)="viewMode() === 'static' ? onModalMouseMove($event) : null"
+        (mouseup)="viewMode() === 'static' ? onModalMouseUp() : null"
+        (mouseleave)="viewMode() === 'static' ? onModalMouseUp() : null"
+        [class.is-draggable]="viewMode() === 'static' && modalZoom() > 1"
+        [class.interactive-modal-active]="viewMode() === 'interactive'">
+
+        @if (viewMode() === 'interactive') {
+        <div class="interactive-modal-map-wrapper">
+          <div id="mapboxModalMap" class="mapbox-modal-map"></div>
+        </div>
+        } @else if (satelliteImage()?.imageDataUrl) {
+        <!-- Floating Zoom Toolbar in Modal -->
+        <div class="zoom-toolbar modal-zoom-toolbar" (click)="$event.stopPropagation()">
+          <button type="button" class="zoom-btn" (click)="zoomInModal($event)" title="Zoom In (+)"
+            [disabled]="modalZoom() >= 5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </button>
+
+          <span class="zoom-indicator" (click)="resetModalZoom($event)" title="Click to Reset Zoom">
+            {{ Math.round(modalZoom() * 100) }}%
+          </span>
+
+          <button type="button" class="zoom-btn" (click)="zoomOutModal($event)" title="Zoom Out (-)"
+            [disabled]="modalZoom() <= 1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </button>
+
+          @if (modalZoom() > 1) {
+          <button type="button" class="zoom-btn reset-btn" (click)="resetModalZoom($event)" title="Reset Zoom (100%)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+          </button>
+          }
+        </div>
+
+        <div class="modal-zoom-wrapper"
+          [style.transform]="'translate(' + modalPan().x + 'px, ' + modalPan().y + 'px) scale(' + modalZoom() + ')'">
+          <img [src]="satelliteImage()!.imageDataUrl" [alt]="selectedSite().name" class="modal-satellite-img"
+            draggable="false" />
+
+          <!-- Interactive Detection Boxes in Modal -->
+          @if (isOilGasSite() && showDetections() && detection()) {
+          <div class="detection-overlay-container" (click)="$event.stopPropagation()">
+            @for (obj of filteredDetectedObjects(); track obj.id) {
+            <div class="detection-box cat-tank" [class.is-selected]="selectedDetectedObject()?.id === obj.id"
+              [style.left.%]="obj.x" [style.top.%]="obj.y" [style.width.%]="obj.width" [style.height.%]="obj.height"
+              (click)="selectObject(obj, $event)"
+              [title]="obj.label + (obj.description ? ' - ' + obj.description : '')">
+              <span class="box-label">{{ obj.label }}</span>
+            </div>
+            }
+          </div>
+          }
+        </div>
+        } @else {
+        <div class="no-image-placeholder">
+          <div class="placeholder-icon">🛰️</div>
+          <div class="placeholder-title">No Static Image Available</div>
+        </div>
+        }
+      </div>
+      <div class="modal-footer">
+        <div class="modal-meta">
+          <span>BBox: {{ (selectedSite().boundingBox || []).join(', ') }}</span>
+        </div>
+        <button type="button" class="btn-download-modal" (click)="downloadImage()"
+          [disabled]="!satelliteImage()?.imageDataUrl">
+          Download Full Image
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+</div>

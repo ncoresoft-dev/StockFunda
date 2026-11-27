@@ -48,7 +48,7 @@ export class SectorAnalysisComponent implements OnInit, OnDestroy {
   // Core State
   isLoading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
-  selectedSector = signal<string>('');
+  selectedSector = signal<string>('Financial Services');
   availableSectors = signal<string[]>([]);
   summary = signal<SectorSummary | null>(null);
   stocks = signal<SectorStock[]>([]);
@@ -140,8 +140,9 @@ export class SectorAnalysisComponent implements OnInit, OnDestroy {
         this.selectedSector.set(sectorParam.trim());
         this.loadSectorData(this.selectedSector());
       } else {
-        // Load dynamically from backend without pre-baked static sector
-        this.loadSectorData();
+        // By default display Financial Services heatmap
+        this.selectedSector.set('Financial Services');
+        this.loadSectorData('Financial Services');
       }
     });
 

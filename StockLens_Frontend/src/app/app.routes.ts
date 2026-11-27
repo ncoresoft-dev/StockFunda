@@ -50,6 +50,16 @@ export const routes: Routes = [
     title: 'Companies with Annual Reports — StockLens'
   },
   {
+    path: 'satellite-monitor',
+    loadComponent: () => import('./components/satellite-activity-monitor/satellite-activity-monitor.component').then(m => m.SatelliteActivityMonitorComponent),
+    title: 'Satellite Activity Monitor — StockLens'
+  },
+  {
+    path: 'satellite',
+    redirectTo: 'satellite-monitor',
+    pathMatch: 'full'
+  },
+  {
     path: 'admin',
     redirectTo: 'annual-reports',
     pathMatch: 'full'

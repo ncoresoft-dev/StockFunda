@@ -269,6 +269,20 @@
                   }
                 </button>
                 }
+
+                <!-- Satellite Activity Monitor Quick Link for Monitored Refineries -->
+                @if (getSatelliteSiteId(); as satSiteId) {
+                <a [routerLink]="['/satellite-monitor']" [queryParams]="{ site: satSiteId }"
+                  class="hero-ar-btn ready" title="View Satellite Activity Monitor"
+                  style="text-decoration: none; background: rgba(2, 132, 199, 0.15); border-color: rgba(2, 132, 199, 0.4); color: #38bdf8;">
+                  <span>🛰️ Satellite Activity</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ar-arrow-icon" style="width: 12px; height: 12px;">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </a>
+                }
               </div>
             </div>
           </div>

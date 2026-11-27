@@ -16,6 +16,12 @@ using StockLens_Infrastructure.Seeders;
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddUserSecrets<Program>(optional: true);
 
+// Allow long-running satellite cold-sync requests (15+ minutes) without Kestrel dropping keep-alive connections
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(15);
+});
+
 // Add services to the container.
 builder.Services.AddControllers()
     .AddNewtonsoftJson(options => options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore);
@@ -105,6 +111,7 @@ builder.Services.AddScoped<IStockPeerRepository, StockPeerRepository>();
 builder.Services.AddScoped<IStockAnnualReportRepository, StockAnnualReportRepository>();
 builder.Services.AddScoped<IMarketTickerRepository, MarketTickerRepository>();
 builder.Services.AddScoped<IStockAnnouncementRepository, StockAnnouncementRepository>();
+builder.Services.AddScoped<ISatelliteEmissionRepository, SatelliteEmissionRepository>();
 
 // Register NSE Corporate Announcement Client (reusable singleton with primed cookies)
 builder.Services.AddSingleton<INseAnnouncementClient, NseAnnouncementClient>();
@@ -139,12 +146,58 @@ builder.Services.AddHttpClient<StockLens_Infrastructure.ExternalServices.Screene
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 
+// Configure Copernicus Sentinel Hub Settings & HTTP Client
+builder.Services.Configure<StockLens_Infrastructure.ExternalServices.Copernicus.SentinelHubSettings>(options =>
+{
+    builder.Configuration.GetSection(StockLens_Infrastructure.ExternalServices.Copernicus.SentinelHubSettings.SectionName).Bind(options);
+
+    // Support root or environment variables CLIENT_ID / CLIENT_SECRET if set
+    var envClientId = builder.Configuration["CLIENT_ID"] ?? Environment.GetEnvironmentVariable("CLIENT_ID");
+    var envClientSecret = builder.Configuration["CLIENT_SECRET"] ?? Environment.GetEnvironmentVariable("CLIENT_SECRET");
+
+    if (!string.IsNullOrWhiteSpace(envClientId))
+    {
+        options.ClientId = envClientId;
+    }
+    if (!string.IsNullOrWhiteSpace(envClientSecret))
+    {
+        options.ClientSecret = envClientSecret;
+    }
+});
+
+var sentinelHubConfig = builder.Configuration.GetSection(StockLens_Infrastructure.ExternalServices.Copernicus.SentinelHubSettings.SectionName)
+    .Get<StockLens_Infrastructure.ExternalServices.Copernicus.SentinelHubSettings>() ?? new StockLens_Infrastructure.ExternalServices.Copernicus.SentinelHubSettings();
+
+builder.Services.AddHttpClient<StockLens_Infrastructure.ExternalServices.Copernicus.ISentinelHubClient, StockLens_Infrastructure.ExternalServices.Copernicus.SentinelHubClient>(client =>
+{
+    var baseUri = !string.IsNullOrWhiteSpace(sentinelHubConfig.BaseUrl) ? sentinelHubConfig.BaseUrl.TrimEnd('/') + "/" : "https://sh.dataspace.copernicus.eu/";
+    client.BaseAddress = new Uri(baseUri);
+    // Use a dedicated 120-second timeout for Sentinel Hub calls to accommodate satellite raster rendering and statistical aggregation
+    client.Timeout = TimeSpan.FromSeconds(sentinelHubConfig.TimeoutSeconds > 0 ? sentinelHubConfig.TimeoutSeconds : 120);
+});
+
 // Register Gemini & Annual Report AI Extractor
 builder.Services.Configure<StockLens_Infrastructure.ExternalServices.AnnualReportInsights.GeminiSettings>(
     builder.Configuration.GetSection(StockLens_Infrastructure.ExternalServices.AnnualReportInsights.GeminiSettings.SectionName));
 builder.Services.AddHttpClient<StockLens_Infrastructure.ExternalServices.AnnualReportInsights.IAnnualReportInsightExtractor, StockLens_Infrastructure.ExternalServices.AnnualReportInsights.AnnualReportInsightExtractor>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(120);
+});
+
+// Register Satellite Facility Structure Detection (Roboflow AI Vision with GIS Fallback)
+builder.Services.Configure<StockLens_Infrastructure.ExternalServices.Copernicus.RoboflowSettings>(
+    builder.Configuration.GetSection(StockLens_Infrastructure.ExternalServices.Copernicus.RoboflowSettings.SectionName));
+builder.Services.AddHttpClient<StockLens_Infrastructure.ExternalServices.Copernicus.ISatelliteDetectionService, StockLens_Infrastructure.ExternalServices.Copernicus.SatelliteDetectionService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
+
+// Register Mapbox High-Resolution Static Satellite Imagery Service
+builder.Services.Configure<StockLens_Infrastructure.ExternalServices.Mapbox.MapboxSettings>(
+    builder.Configuration.GetSection(StockLens_Infrastructure.ExternalServices.Mapbox.MapboxSettings.SectionName));
+builder.Services.AddHttpClient<StockLens_Infrastructure.ExternalServices.Mapbox.IMapboxStaticMapService, StockLens_Infrastructure.ExternalServices.Mapbox.MapboxStaticMapService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
 });
 
 // Register Business Services
@@ -166,6 +219,8 @@ builder.Services.AddScoped<IExploreLensService, ExploreLensService>();
 builder.Services.AddScoped<IStockComparisonService, StockComparisonService>();
 builder.Services.AddScoped<ISectorAnalysisService, SectorAnalysisService>();
 builder.Services.AddScoped<IStockAnnouncementService, StockAnnouncementService>();
+builder.Services.AddSingleton<ISatelliteSyncManager, SatelliteSyncManager>();
+builder.Services.AddScoped<ISatelliteDataService, SatelliteDataService>();
 
 // Register AutoMapper
 builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MapperProfile>());
