@@ -110,6 +110,13 @@ namespace StockLens_Infrastructure.ExternalServices.Copernicus
         int Height
     );
 
+    public record DailyGasObservation(
+        DateTime DateUtc,
+        double? MeanValue,
+        bool IsValidDay,
+        bool HasAcquisition = true
+    );
+
     public record StatisticalDataPoint(
         string Month,
         string MonthLabel,
@@ -118,7 +125,9 @@ namespace StockLens_Infrastructure.ExternalServices.Copernicus
         double? MeanNo2,
         int SampleCount,
         bool HasValidData,
-        string Status
+        string Status,
+        IReadOnlyList<DailyGasObservation>? DailyObservations = null,
+        int TotalAcquisitionDays = 0
     );
 
     public record StatisticalSeriesResponse(

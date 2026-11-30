@@ -1405,6 +1405,13 @@
   margin-left: 0.3rem;
 }
 
+.raw-micromol-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+  line-height: 1.35;
+}
+
 .na-pill {
   font-size: 0.72rem;
   padding: 0.15rem 0.45rem;

@@ -653,6 +653,14 @@
                   @if (pt.isUnreliable) {
                   <span class="na-pill" [title]="pt.unreliableReason || 'Reading not reliable'">Reading not reliable</span>
                   }
+                  @if (pt.meanNo2Micromol !== null && pt.meanNo2Micromol !== undefined) {
+                  <div class="raw-micromol-meta">
+                    Site: {{ formatMicromol(pt.meanNo2Micromol) }} µmol/m²
+                    @if (pt.controlNo2Micromol !== null && pt.controlNo2Micromol !== undefined) {
+                    <span>· Control: {{ formatMicromol(pt.controlNo2Micromol) }} µmol/m²</span>
+                    }
+                  </div>
+                  }
                 } @else {
                 <span class="na-pill">☁️ No data (clouds) ({{ pt.validDaysCount }}/{{ no2Series()?.minValidDaysPerMonth ?? 8 }}d)</span>
                 }
@@ -664,6 +672,14 @@
                 <span class="unit-tag">{{ pt.lastYearValidDaysCount }}d valid</span>
                   @if (pt.lastYearIsUnreliable) {
                   <span class="na-pill" [title]="pt.lastYearUnreliableReason || 'Reading not reliable'">Reading not reliable</span>
+                  }
+                  @if (pt.lastYearMeanNo2Micromol !== null && pt.lastYearMeanNo2Micromol !== undefined) {
+                  <div class="raw-micromol-meta">
+                    Site: {{ formatMicromol(pt.lastYearMeanNo2Micromol) }} µmol/m²
+                    @if (pt.lastYearControlNo2Micromol !== null && pt.lastYearControlNo2Micromol !== undefined) {
+                    <span>· Control: {{ formatMicromol(pt.lastYearControlNo2Micromol) }} µmol/m²</span>
+                    }
+                  </div>
                   }
                 } @else {
                 <span class="na-pill">☁️ No data (clouds) ({{ pt.lastYearValidDaysCount }}/{{ no2Series()?.minValidDaysPerMonth ?? 8 }}d)</span>

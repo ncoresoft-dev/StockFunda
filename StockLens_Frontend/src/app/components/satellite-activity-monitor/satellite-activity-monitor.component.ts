@@ -1257,7 +1257,7 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
         });
       } else {
         const rawThis = +pt.siteSignalMicromol!.toFixed(1);
-        const unreliableThis = !!pt.isUnreliable || rawThis <= 0;
+        const unreliableThis = !!pt.isUnreliable;
         thisYearData.push({
           x: i,
           y: Math.max(0, rawThis),
@@ -1295,7 +1295,7 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
         });
       } else {
         const rawLast = +pt.lastYearSiteSignalMicromol!.toFixed(1);
-        const unreliableLast = !!pt.lastYearIsUnreliable || rawLast <= 0;
+        const unreliableLast = !!pt.lastYearIsUnreliable;
         lastYearData.push({
           x: i,
           y: Math.max(0, rawLast),

@@ -135,6 +135,8 @@ describe('SatelliteActivityMonitorComponent (Loading States, Sector UI & Furnace
           status: 'Valid',
           lastYearMonth: '2025-10',
           lastYearMonthLabel: 'Oct 2025',
+          lastYearMeanNo2Micromol: 95,
+          lastYearControlNo2Micromol: 37,
           lastYearSiteSignalMicromol: 58,
           lastYearValidDaysCount: 14,
           lastYearControlValidDaysCount: 14,
@@ -408,5 +410,18 @@ describe('SatelliteActivityMonitorComponent (Loading States, Sector UI & Furnace
     expect(el.textContent).toContain('Based on 3 months');
     expect(el.textContent).toContain('Counts very bright SWIR pixels inside the plant area. Not a direct measure of production.');
     expect((component.heatChartOptions.yAxis as Highcharts.YAxisOptions)?.title?.text).toBe('Hot pixels in plant area (count)');
+  });
+
+  it('displays real API µmol/m² site and control values in the Monthly NO₂ Overlay Log grid', () => {
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const tableText = el.querySelector('.satellite-data-table')?.textContent || '';
+
+    expect(tableText).toContain('60.00');
+    expect(tableText).toContain('Site: 100.00 µmol/m²');
+    expect(tableText).toContain('Control: 40.00 µmol/m²');
+    expect(tableText).toContain('58.00');
+    expect(tableText).toContain('Site: 95.00 µmol/m²');
+    expect(tableText).toContain('Control: 37.00 µmol/m²');
   });
 });
