@@ -1,12 +1,11 @@
-import { Component, OnInit, OnDestroy, HostListener, signal, computed, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
-import { Subject, Subscription } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 import { SectorAnalysisService } from '../../services/sector-analysis.service';
 import { SectorAnalysisResponse, SectorSummary, SectorStock, MoneyFlowResponse } from '../../models/sector-analysis.model';
-import { computeSquarifiedTreemap, TreemapBounds, TreemapLayoutItem } from '../../utils/squarified-treemap.util';
+import { computeSquarifiedTreemap, TreemapBounds } from '../../utils/squarified-treemap.util';
 import { HeaderComponent } from '../header/header.component';
 import { MoneyFlowChartComponent } from '../money-flow-chart/money-flow-chart.component';
 

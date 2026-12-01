@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import { StockNewsService } from '../../services/stock-news.service';
-import { WatchlistService, WatchlistStockMeta } from '../../services/watchlist.service';
+import { WatchlistService } from '../../services/watchlist.service';
 import { StockAnnouncement, StockAnnouncementResponse } from '../../models/stock-announcement.model';
 
 const FEED_LAST_VISIT_STORAGE_KEY = 'stocklens_watchlist_feed_last_visit';

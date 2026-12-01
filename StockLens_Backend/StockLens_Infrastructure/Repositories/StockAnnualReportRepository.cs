@@ -26,21 +26,6 @@ namespace StockLens_Infrastructure.Repositories
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<StockAnnualReport?> GetLatestBySymbolAsync(string symbol, CancellationToken cancellationToken = default)
-        {
-            if (string.IsNullOrWhiteSpace(symbol))
-                return null;
-
-            var cleanSymbol = symbol.Trim().ToUpperInvariant();
-            return await _context.StockAnnualReports
-                .AsNoTracking()
-                .Include(r => r.Stock)
-                    .ThenInclude(s => s.Company)
-                .Where(r => r.Stock.Symbol == cleanSymbol)
-                .OrderByDescending(r => r.Year)
-                .FirstOrDefaultAsync(cancellationToken);
-        }
-
         public async Task<IReadOnlyList<StockAnnualReport>> GetAllReportsAsync(CancellationToken cancellationToken = default)
         {
             return await _context.StockAnnualReports

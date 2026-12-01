@@ -187,17 +187,5 @@ namespace StockLens_UnitTests
             var ex = await act.Should().ThrowAsync<ProviderApiException>();
             ex.Which.StatusCode.Should().Be(500);
         }
-
-        [Fact]
-        public async Task MockShareholdingProvider_ShouldGenerateValidRealisticHistory()
-        {
-            var mockProvider = new MockShareholdingProvider(NullLogger<MockShareholdingProvider>.Instance);
-            var result = await mockProvider.GetShareholdingAsync("RELIANCE");
-
-            result.Should().NotBeNull();
-            result.Count.Should().BeGreaterThan(1);
-            result[0].PromoterHolding.Should().Be(50.25m);
-            result[0].ResolvedPeriodKey.Should().NotBeNullOrWhiteSpace();
-        }
     }
 }

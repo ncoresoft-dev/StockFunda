@@ -1,0 +1,159 @@
+{
+  "SentinelHub": {
+    "Sites": [
+      {
+        "Id": "adaniports-mundra",
+        "Name": "Adani Mundra Port & SEZ",
+        "CompanySymbol": "ADANIPORTS",
+        "Sector": "Ports/Logistics",
+        "SecondarySignal": "None",
+        "Description": "India's largest commercial port and multi-modal logistics hub operated by Adani Ports & SEZ in Mundra, Kutch, Gujarat.",
+        "BoundingBox": [
+          69.660,
+          22.705,
+          69.740,
+          22.765
+        ],
+        "ControlBoundingBox": [
+          69.420,
+          22.920,
+          69.480,
+          22.970
+        ],
+        "CenterLon": 69.700,
+        "CenterLat": 22.730,
+        "ImageDaysBack": 90,
+        "MaxCloudCoverage": 20,
+        "ImageWidth": 1280,
+        "ImageHeight": 1280
+      },
+      {
+        "Id": "grasim-nagda",
+        "Name": "Grasim Nagda Complex",
+        "CompanySymbol": "GRASIM",
+        "Sector": "Chemicals",
+        "SecondarySignal": "None",
+        "Description": "Grasim Industries' integrated viscose staple fibre, chemical, and captive power complex in Birlagram, Nagda, Madhya Pradesh.",
+        "BoundingBox": [
+          75.385,
+          23.415,
+          75.440,
+          23.460
+        ],
+        "ControlBoundingBox": [
+          75.230,
+          23.330,
+          75.285,
+          23.375
+        ],
+        "CenterLon": 75.412,
+        "CenterLat": 23.437,
+        "ImageDaysBack": 90,
+        "MaxCloudCoverage": 20,
+        "ImageWidth": 1280,
+        "ImageHeight": 1280
+      },
+      {
+        "Id": "ioc-panipat",
+        "Name": "IOCL Panipat Refinery",
+        "CompanySymbol": "IOC",
+        "Sector": "Oil & Gas",
+        "Description": "Indian Oil Corporation's largest integrated refinery and petrochemical complex located in Panipat, Haryana, India.",
+        "BoundingBox": [
+          76.850,
+          29.455,
+          76.900,
+          29.500
+        ],
+        "ControlBoundingBox": [
+          76.640,
+          29.455,
+          76.690,
+          29.500
+        ],
+        "ImageDaysBack": 90,
+        "MaxCloudCoverage": 20,
+        "ImageWidth": 1280,
+        "ImageHeight": 1280
+      },
+      {
+        "Id": "ultratech-aditya",
+        "Name": "UltraTech Aditya Cement Works",
+        "CompanySymbol": "ULTRACEMCO",
+        "Sector": "Cement",
+        "SecondarySignal": "None",
+        "Description": "UltraTech Cement's flagship integrated cement plant and rotary kiln complex in Adityapuram, Chittorgarh, Rajasthan.",
+        "BoundingBox": [
+          74.580,
+          24.740,
+          74.640,
+          24.790
+        ],
+        "ControlBoundingBox": [
+          74.730,
+          24.830,
+          74.790,
+          24.880
+        ],
+        "CenterLon": 74.609,
+        "CenterLat": 24.765,
+        "ImageDaysBack": 90,
+        "MaxCloudCoverage": 20,
+        "ImageWidth": 1280,
+        "ImageHeight": 1280
+      },
+      {
+        "Id": "ntpc-sipat",
+        "Name": "NTPC Sipat Super Thermal",
+        "CompanySymbol": "NTPC",
+        "Sector": "Power",
+        "SecondarySignal": "None",
+        "Description": "NTPC's 2,980 MW supercritical coal-fired super thermal power station located in Sipat, Bilaspur, Chhattisgarh.",
+        "BoundingBox": [
+          82.265,
+          22.110,
+          82.320,
+          22.155
+        ],
+        "ControlBoundingBox": [
+          82.410,
+          22.220,
+          82.465,
+          22.265
+        ],
+        "CenterLon": 82.292,
+        "CenterLat": 22.132,
+        "ImageDaysBack": 90,
+        "MaxCloudCoverage": 20,
+        "ImageWidth": 1280,
+        "ImageHeight": 1280
+      },
+      {
+        "Id": "tata-power-prayagraj",
+        "Name": "Tata Power Prayagraj Thermal",
+        "CompanySymbol": "TATAPOWER",
+        "Sector": "Power",
+        "SecondarySignal": "None",
+        "Description": "Tata Power's 1,980 MW supercritical coal-fired thermal power plant (PPGCL) located in Bara, Prayagraj, Uttar Pradesh.",
+        "BoundingBox": [
+          81.630,
+          25.175,
+          81.685,
+          25.220
+        ],
+        "ControlBoundingBox": [
+          81.470,
+          25.050,
+          81.525,
+          25.095
+        ],
+        "CenterLon": 81.658,
+        "CenterLat": 25.197,
+        "ImageDaysBack": 90,
+        "MaxCloudCoverage": 20,
+        "ImageWidth": 1280,
+        "ImageHeight": 1280
+      }
+    ]
+  }
+}

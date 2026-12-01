@@ -33,13 +33,6 @@ export class WatchlistService {
   readonly watchlistCount = computed(() => this.watchlistSymbols().length);
 
   /**
-   * Returns current watchlist symbols array
-   */
-  getWatchlist(): string[] {
-    return this.watchlistSymbols();
-  }
-
-  /**
    * Returns cached metadata for a symbol if available
    */
   getMeta(symbol: string): WatchlistStockMeta | undefined {

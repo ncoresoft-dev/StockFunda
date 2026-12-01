@@ -88,7 +88,7 @@ export class DarvasBoxDetectorService {
    */
   detectBoxes(
     dates: string[],
-    opens: number[] | undefined,
+    _opens: number[] | undefined,
     highs: number[] | undefined,
     lows: number[] | undefined,
     closes: number[],

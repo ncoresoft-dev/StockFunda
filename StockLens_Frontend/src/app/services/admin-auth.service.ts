@@ -1,11 +1,9 @@
-import { Injectable, signal, effect, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Injectable, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AdminAuthService {
-  private readonly router = inject(Router);
   private readonly STORAGE_KEY = 'stocklens_admin_active';
   private readonly SECRET_KEY = 'hetvi2026';
 

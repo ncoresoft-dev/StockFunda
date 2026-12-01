@@ -28,15 +28,6 @@ namespace StockLens_Infrastructure.Repositories
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<IReadOnlyList<StockPriceHistory>> GetPricesSinceDateAsync(int stockId, DateTime fromDate, CancellationToken cancellationToken = default)
-        {
-            return await _context.StockPriceHistories
-                .AsNoTracking()
-                .Where(p => p.StockId == stockId && p.Date >= fromDate && p.Close > 0)
-                .OrderBy(p => p.Date)
-                .ToListAsync(cancellationToken);
-        }
-
         public async Task<List<(DateTime Date, decimal Close)>> GetPricePointsSinceDateAsync(int stockId, DateTime fromDate, CancellationToken cancellationToken = default)
         {
             var raw = await _context.StockPriceHistories

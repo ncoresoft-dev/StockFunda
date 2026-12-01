@@ -66,14 +66,6 @@ namespace StockLens_Infrastructure.ExternalServices.Screener
             return allDocs.Where(d => d.DocumentType == ScreenerDocumentType.AnnualReport).ToList();
         }
 
-        public async Task<IReadOnlyList<ScreenerDocumentItem>> GetConcallsAsync(string symbol, CancellationToken cancellationToken = default)
-        {
-            var allDocs = await GetAllDocumentsAsync(symbol, cancellationToken);
-            return allDocs.Where(d => d.DocumentType == ScreenerDocumentType.ConcallTranscript 
-                                   || d.DocumentType == ScreenerDocumentType.ConcallPpt 
-                                   || d.DocumentType == ScreenerDocumentType.ConcallAudio).ToList();
-        }
-
         public async Task<IReadOnlyList<ScreenerDocumentItem>> GetAllDocumentsAsync(string symbol, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(symbol))

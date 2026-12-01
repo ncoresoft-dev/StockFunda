@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -78,7 +78,6 @@ export class StockDashboardComponent implements OnInit, OnDestroy {
   private readonly evaluationService = inject(StockEvaluationService);
   private readonly indexService = inject(StockIndexService);
   readonly annualReportService = inject(StockAnnualReportService);
-  private readonly cd = inject(ChangeDetectorRef);
 
   private routeSub?: Subscription;
 
@@ -808,7 +807,7 @@ export class StockDashboardComponent implements OnInit, OnDestroy {
     return this.companyOverview()?.logoUrl || null;
   }
 
-  onLogoError(event: Event): void {
+  onLogoError(_event: Event): void {
     this.isLogoFailed.set(true);
   }
 

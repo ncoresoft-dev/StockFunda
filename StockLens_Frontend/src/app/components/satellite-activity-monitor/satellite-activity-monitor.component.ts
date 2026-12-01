@@ -14,10 +14,8 @@ import {
   IndustrialSite,
   SatelliteImage,
   MonthlyNo2Series,
-  MonthlyNo2Point,
   FurnaceHeatSeries,
   SatelliteSyncStatus,
-  SatelliteActivityDashboard,
   DetectedFacilityObject,
   SatelliteDetectionResponse
 } from '../../models/satellite-activity.model';
@@ -52,70 +50,20 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
   heatChartOptions: Highcharts.Options = {};
   updateHeatChartFlag = false;
 
-  readonly fallbackSites: IndustrialSite[] = [
-    {
-      id: 'reliance-jamnagar',
-      name: 'Reliance Jamnagar Refinery',
-      companySymbol: 'RELIANCE',
-      sector: 'Oil & Gas',
-      secondarySignal: 'None',
-      description: "World's largest petroleum refinery complex located in Jamnagar, Gujarat, India.",
-      boundingBox: [69.820, 22.300, 69.910, 22.390],
-      imageDaysBack: 90,
-      maxCloudCoverage: 20
-    },
-    {
-      id: 'ioc-panipat',
-      name: 'IOCL Panipat Refinery',
-      companySymbol: 'IOC',
-      sector: 'Oil & Gas',
-      secondarySignal: 'None',
-      description: "Indian Oil Corporation's largest integrated refinery and petrochemical complex located in Panipat, Haryana, India.",
-      boundingBox: [76.850, 29.455, 76.900, 29.500],
-      imageDaysBack: 90,
-      maxCloudCoverage: 20
-    },
-    {
-      id: 'bpcl-kochi',
-      name: 'BPCL Kochi Refinery',
-      companySymbol: 'BPCL',
-      sector: 'Oil & Gas',
-      secondarySignal: 'None',
-      description: "Bharat Petroleum's integrated crude oil refinery and petrochemical complex located in Ambalamugal, Kochi, Kerala, India.",
-      boundingBox: [76.360, 9.960, 76.392, 9.992],
-      imageDaysBack: 90,
-      maxCloudCoverage: 20
-    },
-    {
-      id: 'tata-steel-kalinganagar',
-      name: 'Tata Steel Kalinganagar',
-      companySymbol: 'TATASTEEL',
-      sector: 'Steel/Metals',
-      secondarySignal: 'FurnaceHeat',
-      description: 'Integrated greenfield steel plant (blast furnaces, sinter & hot strip mill) in Kalinganagar, Jajpur, Odisha.',
-      boundingBox: [85.955, 20.965, 86.025, 21.025],
-      plantCoreBoundingBox: [85.992, 20.968, 86.022, 21.002],
-      imageDaysBack: 90,
-      maxCloudCoverage: 20
-    },
-    {
-      id: 'jsw-steel-vijayanagar',
-      name: 'JSW Steel Vijayanagar',
-      companySymbol: 'JSWSTEEL',
-      sector: 'Steel/Metals',
-      secondarySignal: 'FurnaceHeat',
-      description: "India's largest single-location integrated steelworks (blast furnaces, COREX & pellet plants) in Toranagallu, Ballari, Karnataka.",
-      boundingBox: [76.630, 15.155, 76.705, 15.220],
-      plantCoreBoundingBox: [76.652, 15.168, 76.688, 15.202],
-      imageDaysBack: 90,
-      maxCloudCoverage: 20
-    }
-  ];
-
-  readonly defaultSite: IndustrialSite = this.fallbackSites[0];
+  private readonly emptySite: IndustrialSite = {
+    id: '',
+    name: '',
+    companySymbol: '',
+    sector: '',
+    secondarySignal: 'None',
+    description: '',
+    boundingBox: [],
+    imageDaysBack: 90,
+    maxCloudCoverage: 20
+  };
 
   // State signals
-  sites = signal<IndustrialSite[]>(this.fallbackSites);
+  sites = signal<IndustrialSite[]>([]);
   selectedSector = signal<string>('All');
   availableSectors = computed<string[]>(() => {
     const sectors = Array.from(new Set(this.sites().map(s => s.sector || 'Oil & Gas')));
@@ -126,11 +74,11 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
     if (sec === 'All') return this.sites();
     return this.sites().filter(s => (s.sector || 'Oil & Gas') === sec);
   });
-  selectedSiteId = signal<string>('reliance-jamnagar');
+  selectedSiteId = signal<string>('ioc-panipat');
   selectedSite = computed<IndustrialSite>(() => {
     const list = this.sites();
     const id = this.selectedSiteId();
-    return list.find(s => s.id === id || s.companySymbol.toLowerCase() === id.toLowerCase()) || list[0] || this.defaultSite;
+    return list.find(s => s.id === id || s.companySymbol.toLowerCase() === id.toLowerCase()) || list[0] || this.emptySite;
   });
   isOilGasSite = computed<boolean>(() => {
     const sec = (this.selectedSite().sector || 'Oil & Gas').trim().toLowerCase();
@@ -455,12 +403,24 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
       next: (sitesList) => {
         if (sitesList && sitesList.length > 0) {
           this.sites.set(sitesList);
+          this.fetchSiteActivity(false);
+        } else {
+          this.sites.set([]);
+          this.isImageLoading.set(false);
+          this.chartState.set('error');
+          this.heatState.set('error');
+          this.chartError.set('No industrial sites were returned by the backend API.');
+          this.errorType.set('general');
+          this.errorMessage.set('No industrial sites were returned by the backend API.');
         }
-        this.fetchSiteActivity(false);
       },
-      error: () => {
-        this.sites.set(this.fallbackSites);
-        this.fetchSiteActivity(false);
+      error: (err) => {
+        this.sites.set([]);
+        this.isImageLoading.set(false);
+        this.chartState.set('error');
+        this.heatState.set('error');
+        this.chartError.set(err?.error?.message || err?.message || 'Failed to load industrial sites from backend API.');
+        this.handleError(err);
       }
     });
   }
@@ -631,8 +591,11 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
           if (st.state === 'Ready') {
             this.stopSyncPolling();
             this.reloadOverlaySeries(siteId);
-          } else if (st.state !== 'Syncing' && st.lastError) {
+          } else if (st.state !== 'Syncing') {
             this.stopSyncPolling();
+            if ((st.monthsDone ?? 0) > 0) {
+              this.reloadOverlaySeries(siteId);
+            }
           }
         },
         error: () => {
@@ -1267,21 +1230,21 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
           pointRef: pt,
           marker: unreliableThis
             ? {
-                enabled: true,
-                radius: 4.5,
-                symbol: 'circle',
-                fillColor: isDark ? '#0f172a' : '#ffffff',
-                lineColor: '#94a3b8',
-                lineWidth: 2.5
-              }
+              enabled: true,
+              radius: 4.5,
+              symbol: 'circle',
+              fillColor: isDark ? '#0f172a' : '#ffffff',
+              lineColor: '#94a3b8',
+              lineWidth: 2.5
+            }
             : {
-                enabled: true,
-                radius: 4.5,
-                symbol: 'circle',
-                fillColor: '#0284c7',
-                lineColor: '#ffffff',
-                lineWidth: 1.5
-              }
+              enabled: true,
+              radius: 4.5,
+              symbol: 'circle',
+              fillColor: '#0284c7',
+              lineColor: '#ffffff',
+              lineWidth: 1.5
+            }
         });
       }
 
@@ -1305,21 +1268,21 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
           pointRef: pt,
           marker: unreliableLast
             ? {
-                enabled: true,
-                radius: 4,
-                symbol: 'circle',
-                fillColor: isDark ? '#0f172a' : '#ffffff',
-                lineColor: '#94a3b8',
-                lineWidth: 2.5
-              }
+              enabled: true,
+              radius: 4,
+              symbol: 'circle',
+              fillColor: isDark ? '#0f172a' : '#ffffff',
+              lineColor: '#94a3b8',
+              lineWidth: 2.5
+            }
             : {
-                enabled: true,
-                radius: 3.5,
-                symbol: 'circle',
-                fillColor: '#94a3b8',
-                lineColor: isDark ? '#0f172a' : '#ffffff',
-                lineWidth: 1
-              }
+              enabled: true,
+              radius: 3.5,
+              symbol: 'circle',
+              fillColor: '#94a3b8',
+              lineColor: isDark ? '#0f172a' : '#ffffff',
+              lineWidth: 1
+            }
         });
       }
     });
@@ -1505,21 +1468,21 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
           pointRef: pt,
           marker: unreliable
             ? {
-                enabled: true,
-                radius: 4.5,
-                symbol: 'circle',
-                fillColor: isDark ? '#0f172a' : '#ffffff',
-                lineColor: '#94a3b8',
-                lineWidth: 2.5
-              }
+              enabled: true,
+              radius: 4.5,
+              symbol: 'circle',
+              fillColor: isDark ? '#0f172a' : '#ffffff',
+              lineColor: '#94a3b8',
+              lineWidth: 2.5
+            }
             : {
-                enabled: true,
-                radius: 4.5,
-                symbol: 'circle',
-                fillColor: '#d9730d',
-                lineColor: '#ffffff',
-                lineWidth: 1.5
-              }
+              enabled: true,
+              radius: 4.5,
+              symbol: 'circle',
+              fillColor: '#d9730d',
+              lineColor: '#ffffff',
+              lineWidth: 1.5
+            }
         });
       }
 
@@ -1543,21 +1506,21 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
           pointRef: pt,
           marker: lastUnreliable
             ? {
-                enabled: true,
-                radius: 4,
-                symbol: 'circle',
-                fillColor: isDark ? '#0f172a' : '#ffffff',
-                lineColor: '#94a3b8',
-                lineWidth: 2.5
-              }
+              enabled: true,
+              radius: 4,
+              symbol: 'circle',
+              fillColor: isDark ? '#0f172a' : '#ffffff',
+              lineColor: '#94a3b8',
+              lineWidth: 2.5
+            }
             : {
-                enabled: true,
-                radius: 3.5,
-                symbol: 'circle',
-                fillColor: '#94a3b8',
-                lineColor: isDark ? '#0f172a' : '#ffffff',
-                lineWidth: 1
-              }
+              enabled: true,
+              radius: 3.5,
+              symbol: 'circle',
+              fillColor: '#94a3b8',
+              lineColor: isDark ? '#0f172a' : '#ffffff',
+              lineWidth: 1
+            }
         });
       }
 
@@ -1731,13 +1694,6 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
     };
 
     this.updateHeatChartFlag = true;
-  }
-
-  private buildUtilizationChart(_series: MonthlyNo2Series): void {
-    // Hidden in current simplified Overlay UI; kept intact for future re-enablement
-    this.utilizationChartOptions = {};
-    this.hasUtilizationData.set(false);
-    this.hasRevenueOverlay.set(false);
   }
 
   private buildLineSegmentZones(

@@ -815,7 +815,7 @@ export class HomeDashboardComponent implements OnInit, OnDestroy {
     return 'micro';
   }
 
-  getTileMcapDensityStyle(mcap: number, maxCap?: number): { bg: string; text: string; border: string; badgeBg: string; badgeColor: string } {
+  getTileMcapDensityStyle(mcap: number, _maxCap?: number): { bg: string; text: string; border: string; badgeBg: string; badgeColor: string } {
     const lakhCr = (mcap || 0) / 100000;
 
     // Step 4: > ₹14 L Cr (matches legend .mcap-step.s4: #064e3b)
@@ -863,7 +863,7 @@ export class HomeDashboardComponent implements OnInit, OnDestroy {
 
   onHeatmapTileEnter(tile: HeatmapTile, event: MouseEvent): void {
     this.hoveredTile.set(tile);
-    this.positionTooltipForTile(tile, event);
+    this.positionTooltipForTile(event);
   }
 
   onHeatmapTileLeave(): void {
@@ -871,7 +871,7 @@ export class HomeDashboardComponent implements OnInit, OnDestroy {
     this.hoverTooltipPos.set(null);
   }
 
-  private positionTooltipForTile(tile: HeatmapTile, event: MouseEvent): void {
+  private positionTooltipForTile(event: MouseEvent): void {
     const target = event.currentTarget as HTMLElement;
     const container = target?.closest('.heatmap-canvas-wrapper') as HTMLElement;
     if (!container) return;

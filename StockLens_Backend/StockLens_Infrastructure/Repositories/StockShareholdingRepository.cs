@@ -32,32 +32,12 @@ namespace StockLens_Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        public async Task<StockShareholding?> GetLatestShareholdingByStockIdAsync(int stockId)
-        {
-            return await _context.StockShareholdings
-                .AsNoTracking()
-                .Where(s => s.StockId == stockId)
-                .OrderByDescending(s => s.PeriodDate)
-                .ThenByDescending(s => s.PeriodKey)
-                .FirstOrDefaultAsync();
-        }
-
         public async Task<StockShareholding?> GetByStockIdAndPeriodKeyAsync(int stockId, string periodKey)
         {
             if (string.IsNullOrWhiteSpace(periodKey)) return null;
 
             return await _context.StockShareholdings
                 .FirstOrDefaultAsync(s => s.StockId == stockId && s.PeriodKey == periodKey);
-        }
-
-        public async Task<DateTime?> GetLatestSyncedAtByStockIdAsync(int stockId)
-        {
-            return await _context.StockShareholdings
-                .AsNoTracking()
-                .Where(s => s.StockId == stockId)
-                .OrderByDescending(s => s.LastSyncedAt)
-                .Select(s => (DateTime?)s.LastSyncedAt)
-                .FirstOrDefaultAsync();
         }
 
         public async Task AddAsync(StockShareholding shareholding)

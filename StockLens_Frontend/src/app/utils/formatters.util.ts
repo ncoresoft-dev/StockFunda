@@ -42,18 +42,6 @@ export function formatPercent(
 }
 
 /**
- * Formats a percentage without explicit positive sign.
- * e.g., 15.25 -> "15.25%"
- */
-export function formatPercentage(
-  val?: number | null,
-  decimals: number = 2,
-  fallback: string = '—'
-): string {
-  return formatPercent(val, decimals, false, fallback);
-}
-
-/**
  * Formats a currency value with ₹ symbol.
  * Handles negative values cleanly (e.g., -₹2,500.50).
  */

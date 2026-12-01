@@ -158,7 +158,6 @@ export class StockCandlestickChartComponent implements OnChanges, OnInit, AfterV
         // Use precise dynamic boundaries from the active Highcharts instance
         const plotLeft = this.chart.plotLeft;
         const plotRight = plotLeft + this.chart.plotWidth;
-        const plotTop = this.chart.plotTop;
 
         // Get precise boundaries of the Candlestick Y-Axis (yAxis[0])
         // This ensures zooming ONLY happens exactly over the candlestick graph area
@@ -457,11 +456,6 @@ export class StockCandlestickChartComponent implements OnChanges, OnInit, AfterV
 
     // Remove explicit tickInterval and label formats to allow Highcharts auto-scaling
     let tickInterval = undefined;
-    let labelFormat = '{value:%b %Y}';
-
-    if (p === '1m' || p === '3m') {
-      labelFormat = '{value:%e %b}';
-    }
 
     const mainSeries: any = this.chartType === 'area' ? {
       type: 'area',
@@ -724,9 +718,6 @@ export class StockCandlestickChartComponent implements OnChanges, OnInit, AfterV
 
     // Pattern Detection (TradingView "Chart Patterns FEELS" Style)
     if (this.chartType === 'candlestick' && data.detectedPatterns && data.detectedPatterns.length > 0) {
-      const bullishFlags: any[] = [];
-      const bearishFlags: any[] = [];
-
       data.detectedPatterns.forEach((pat, idx) => {
         const groupName = pat.patternName;
         const isBullish = pat.signal === 'Bullish';
@@ -766,8 +757,6 @@ export class StockCandlestickChartComponent implements OnChanges, OnInit, AfterV
           const lineId = 'pattern-line-' + p + '-' + idx;
 
           // 1. Main Pattern Line (Parent Series)
-          const labelIndex = pat.coordinates!.length === 6 ? 3 : 0; // Head for H&S, First Peak/Trough for Double
-          const labelPoint = pat.coordinates![labelIndex];
           const middlePoint = pat.coordinates!.length === 6 ? pat.coordinates![3] : pat.coordinates![1]; // For Neckline height
           const startsWithPeak = !(nameLower.includes('bottom') || nameLower.includes('inverse'));
           const labelsData = pat.coordinates!.map((c, i) => {
@@ -1039,7 +1028,6 @@ export class StockCandlestickChartComponent implements OnChanges, OnInit, AfterV
           // Small Abbreviation Label for Engulfing (B-ENG / S-ENG)
           const currTime = new Date(pat.date).getTime();
           const priceObj = this.priceHistory?.dates.findIndex(d => d === pat.date);
-          const closePrice = priceObj !== undefined && priceObj >= 0 ? this.priceHistory!.closePrices[priceObj].toFixed(1) : '';
           const highPrice = priceObj !== undefined && priceObj >= 0 && this.priceHistory!.highs && this.priceHistory!.highs.length > priceObj ? this.priceHistory!.highs[priceObj] : 0;
           const lowPrice = priceObj !== undefined && priceObj >= 0 && this.priceHistory!.lows && this.priceHistory!.lows.length > priceObj ? this.priceHistory!.lows[priceObj] : 0;
 
@@ -1321,7 +1309,7 @@ export class StockCandlestickChartComponent implements OnChanges, OnInit, AfterV
         borderWidth: 0,
         padding: 0,
         style: { pointerEvents: 'none', zIndex: 100 },
-        positioner: function (labelWidth, labelHeight, point) {
+        positioner: function (labelWidth, _labelHeight, point) {
           if (self.chartType === 'area') {
             let xPos = this.chart.plotLeft + point.plotX + 15;
             let yPos = this.chart.plotTop + point.plotY - 15;

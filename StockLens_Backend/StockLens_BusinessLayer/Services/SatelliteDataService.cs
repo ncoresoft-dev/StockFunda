@@ -930,7 +930,8 @@ namespace StockLens_BusinessLayer.Services
                 {
                     syncStatus = cachedManagerState;
                 }
-                else if (refresh || cachedManagerState?.LastError == null)
+                else if (refresh || cachedManagerState == null ||
+                         (cachedManagerState.LastError == null && cachedManagerState.CompletedAtUtc == null))
                 {
                     syncStatus = await _syncManager.StartSyncAsync(site.Id, refresh, cancellationToken);
                 }
@@ -2131,11 +2132,13 @@ namespace StockLens_BusinessLayer.Services
             {
                 new IndustrialSiteConfig
                 {
-                    Id = "reliance-jamnagar",
-                    Name = "Reliance Jamnagar Refinery",
-                    CompanySymbol = "RELIANCE",
-                    Description = "World's largest petroleum refining hub located in Jamnagar, Gujarat, India.",
-                    BoundingBox = new double[] { 69.820, 22.300, 69.910, 22.390 },
+                    Id = "ioc-panipat",
+                    Name = "IOCL Panipat Refinery",
+                    CompanySymbol = "IOC",
+                    Sector = "Oil & Gas",
+                    Description = "Indian Oil Corporation's largest integrated refinery and petrochemical complex located in Panipat, Haryana, India.",
+                    BoundingBox = new double[] { 76.850, 29.455, 76.900, 29.500 },
+                    ControlBoundingBox = new double[] { 76.640, 29.455, 76.690, 29.500 },
                     ImageDaysBack = 90,
                     MaxCloudCoverage = 20
                 }

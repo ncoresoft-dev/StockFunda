@@ -169,7 +169,6 @@ namespace StockLens_Infrastructure.ExternalServices.Copernicus
     public interface ISentinelHubClient
     {
         Task<string> GetAccessTokenAsync(bool forceRefresh = false, CancellationToken cancellationToken = default);
-        Task<RawSatelliteImageResponse> GetProcessImageAsync(IndustrialSiteConfig site, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Fetches daily (P1D, qa_value > 0.75) Sentinel-5P gas statistics aggregated to calendar months over an explicit UTC range.

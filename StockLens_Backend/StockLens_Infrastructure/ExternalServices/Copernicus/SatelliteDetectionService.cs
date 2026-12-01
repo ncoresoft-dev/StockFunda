@@ -36,38 +36,28 @@ namespace StockLens_Infrastructure.ExternalServices.Copernicus
         {
             var siteId = !string.IsNullOrWhiteSpace(site.Id) ? site.Id : "unknown-facility";
 
-            // 1. Try Roboflow Aerial Object Detection if API key is configured
-            if (!string.IsNullOrWhiteSpace(_roboflowSettings.ApiKey) && imageBytes != null && imageBytes.Length > 0)
+            if (string.IsNullOrWhiteSpace(_roboflowSettings.ApiKey))
             {
-                try
-                {
-                    _logger.LogInformation("[SatelliteDetection] Calling Roboflow Aerial AI Inference API for site {SiteId} (Model: {ModelId}/{Version})",
-                        siteId, _roboflowSettings.ModelId, _roboflowSettings.Version);
-
-                    var roboflowResult = await CallRoboflowDetectionAsync(site, imageBytes, contentType, allowEmptyResult: false, cancellationToken);
-                    if (roboflowResult != null && roboflowResult.Objects.Count > 0)
-                    {
-                        _logger.LogInformation("[SatelliteDetection] Roboflow AI succeeded for {SiteId}: {Count} objects detected ({Tanks} tanks, {Units} units, {Buildings} buildings)",
-                            siteId, roboflowResult.Objects.Count, roboflowResult.TotalTanks, roboflowResult.TotalUnits, roboflowResult.TotalBuildings);
-                        return roboflowResult;
-                    }
-                }
-                catch (HttpRequestException ex)
-                {
-                    _logger.LogWarning(ex, "[SatelliteDetection] Roboflow API HTTP error ({StatusCode}): {Message}. Triggering fallback for {SiteId}.", ex.StatusCode, ex.Message, siteId);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "[SatelliteDetection] Roboflow detection failed ({Message}). Triggering fallback for {SiteId}.", ex.Message, siteId);
-                }
-            }
-            else
-            {
-                _logger.LogInformation("[SatelliteDetection] Roboflow API key not configured or image empty. Using verified GIS Geo-Survey fallback for {SiteId}.", siteId);
+                throw new InvalidOperationException($"Roboflow API key is not configured for facility detection on site '{siteId}'.");
             }
 
-            // 2. Fallback: High-precision Geo-Survey GIS mapping (Jamnagar) or generic facility baseline
-            return GetGeoSurveyFallbackDetections(site);
+            if (imageBytes == null || imageBytes.Length == 0)
+            {
+                throw new InvalidOperationException($"Satellite image bytes are empty for site '{siteId}'.");
+            }
+
+            _logger.LogInformation("[SatelliteDetection] Calling Roboflow Aerial AI Inference API for site {SiteId} (Model: {ModelId}/{Version})",
+                siteId, _roboflowSettings.ModelId, _roboflowSettings.Version);
+
+            var roboflowResult = await CallRoboflowDetectionAsync(site, imageBytes, contentType, allowEmptyResult: true, cancellationToken);
+            if (roboflowResult == null)
+            {
+                throw new InvalidOperationException($"Roboflow AI returned no detection response for site '{siteId}'.");
+            }
+
+            _logger.LogInformation("[SatelliteDetection] Roboflow AI succeeded for {SiteId}: {Count} objects detected ({Tanks} tanks, {Units} units, {Buildings} buildings)",
+                siteId, roboflowResult.Objects.Count, roboflowResult.TotalTanks, roboflowResult.TotalUnits, roboflowResult.TotalBuildings);
+            return roboflowResult;
         }
 
         public async Task<SatelliteDetectionResult?> DetectFacilitiesForTileAsync(
@@ -413,133 +403,5 @@ namespace StockLens_Infrastructure.ExternalServices.Copernicus
             return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(clean);
         }
 
-        private List<FacilityDetectedObject> GetGeoSurveyTanks(IndustrialSiteConfig site)
-        {
-            var tanks = new List<FacilityDetectedObject>();
-
-            // Full Refinery 100 sq km Overview (AOI: 69.820, 22.300, 69.910, 22.390)
-                // West Tank Farm: 4 rows x 8 columns
-                double[] westRowY = new[] { 37.8, 41.2, 44.6, 48.0 };
-                double[] westColX = new[] { 29.0, 32.6, 36.2, 39.8, 43.4, 47.0, 50.6, 54.2 };
-                int wNum = 1;
-                for (int r = 0; r < westRowY.Length; r++)
-                {
-                    for (int c = 0; c < westColX.Length; c++)
-                    {
-                        tanks.Add(new FacilityDetectedObject(
-                            Id: $"tank_w_{wNum:D2}",
-                            Label: $"Crude Tank W-{wNum:D2}",
-                            Category: "tank",
-                            Confidence: 0.98,
-                            X: Math.Round(westColX[c], 2),
-                            Y: Math.Round(westRowY[r], 2),
-                            Width: 2.8,
-                            Height: 2.8,
-                            Description: $"Large floating-roof crude oil storage tank (90m diameter, West Farm Row {r + 1} Col {c + 1})"
-                        ));
-                        wNum++;
-                    }
-                }
-
-                // East Tank Farm: 4 rows x 7 columns
-                double[] eastRowY = new[] { 36.2, 39.6, 43.0, 46.4 };
-                double[] eastColX = new[] { 63.8, 66.7, 69.6, 72.5, 75.4, 78.3, 81.2 };
-                int eNum = 1;
-                for (int r = 0; r < eastRowY.Length; r++)
-                {
-                    for (int c = 0; c < eastColX.Length; c++)
-                    {
-                        tanks.Add(new FacilityDetectedObject(
-                            Id: $"tank_e_{eNum:D2}",
-                            Label: $"Product Tank E-{eNum:D2}",
-                            Category: "tank",
-                            Confidence: 0.97,
-                            X: Math.Round(eastColX[c], 2),
-                            Y: Math.Round(eastRowY[r], 2),
-                            Width: 2.4,
-                            Height: 2.4,
-                            Description: $"Fixed-roof refined petroleum product storage tank (75m diameter, East Farm Row {r + 1} Col {c + 1})"
-                        ));
-                        eNum++;
-                    }
-                }
-
-                // Spherical Gas Bullets: 2 rows x 4 columns
-                double[] sphereRowY = new[] { 68.2, 70.8 };
-                double[] sphereColX = new[] { 54.2, 55.6, 57.0, 58.4 };
-                int sNum = 1;
-                for (int r = 0; r < sphereRowY.Length; r++)
-                {
-                    for (int c = 0; c < sphereColX.Length; c++)
-                    {
-                        tanks.Add(new FacilityDetectedObject(
-                            Id: $"sphere_s_{sNum:D2}",
-                            Label: $"LPG Bullet S-{sNum:D2}",
-                            Category: "tank",
-                            Confidence: 0.95,
-                            X: Math.Round(sphereColX[c], 2),
-                            Y: Math.Round(sphereRowY[r], 2),
-                            Width: 1.6,
-                            Height: 1.6,
-                            Description: $"High-pressure spherical gas storage bullet (LPG/Propane sphere #{sNum})"
-                        ));
-                        sNum++;
-                    }
-                }
-
-                return tanks;
-        }
-
-        private SatelliteDetectionResult GetGeoSurveyFallbackDetections(IndustrialSiteConfig site)
-        {
-            var isJamnagar = site.Id.Contains("jamnagar", StringComparison.OrdinalIgnoreCase) ||
-                             string.Equals(site.CompanySymbol, "RELIANCE", StringComparison.OrdinalIgnoreCase);
-
-            if (isJamnagar)
-            {
-                var objects = GetGeoSurveyTanks(site);
-                int totalTanks = objects.Count(o => o.Category == "tank");
-
-                var summary = $"GIS Geo-Survey mapping verified {totalTanks} crude & product storage tanks (32 West Crude, 28 East Product, 8 LPG Spheres) across the {site.Name} facility.";
-
-                return new SatelliteDetectionResult(
-                    SiteId: site.Id,
-                    Source: "GeoSurveyGIS (High-Res Map)",
-                    Summary: summary,
-                    TotalTanks: totalTanks,
-                    TotalBuildings: 0,
-                    TotalUnits: 0,
-                    Objects: objects
-                );
-            }
-
-            bool isSteel = !string.IsNullOrWhiteSpace(site.Sector) &&
-                           (site.Sector.Contains("Steel", StringComparison.OrdinalIgnoreCase) ||
-                            site.Sector.Contains("Metals", StringComparison.OrdinalIgnoreCase));
-
-            if (isSteel)
-            {
-                return new SatelliteDetectionResult(
-                    SiteId: site.Id,
-                    Source: "DefaultSurvey (Fallback)",
-                    Summary: $"Integrated steelworks AOI mapped for {site.Name} ({site.CompanySymbol}) — blast furnaces, sinter units & raw-material yards.",
-                    TotalTanks: 0,
-                    TotalBuildings: 0,
-                    TotalUnits: 0,
-                    Objects: new List<FacilityDetectedObject>()
-                );
-            }
-
-            // General industrial fallback when AI detection is unavailable and no manual GIS survey is registered for this factory
-            return new SatelliteDetectionResult(
-                SiteId: site.Id,
-                Source: "DefaultSurvey (Fallback)",
-                Summary: $"Facility baseline established for {site.Name} ({site.CompanySymbol}). Configure Roboflow AI to run automated storage tank detection across this facility.",
-                TotalTanks: 0,
-                TotalBuildings: 0,
-                TotalUnits: 0,
-                Objects: new List<FacilityDetectedObject>()
-            );
-        }
     }
 }

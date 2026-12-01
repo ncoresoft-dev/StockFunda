@@ -1,11 +1,11 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, inject, signal, computed, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, inject, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StockCompanyService } from '../../services/stock-company.service';
 import { StockAnnualReportService } from '../../services/stock-annual-report.service';
 import { AdminAuthService } from '../../services/admin-auth.service';
 import { AdminModalService } from '../../services/admin-modal.service';
 import { CompanyOverview } from '../../models/company-overview.model';
-import { StockAnnualReportsResponse, AnnualReportInsights, AnnualReportInsightItem } from '../../models/stock-annual-report.model';
+import { StockAnnualReportsResponse, AnnualReportInsightItem } from '../../models/stock-annual-report.model';
 import { Subscription } from 'rxjs';
 
 export type GrowthDisplayGroupKey = 'top' | 'expansion' | 'deals' | 'govt' | 'newbiz' | 'growth' | 'risks';

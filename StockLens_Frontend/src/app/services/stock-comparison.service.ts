@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { ComparisonPreset, StockComparisonResponse } from '../models/stock-comparison.model';
+import { StockComparisonResponse } from '../models/stock-comparison.model';
 
 @Injectable({
   providedIn: 'root'
@@ -29,13 +29,6 @@ export class StockComparisonService {
       .set('refresh', refresh.toString());
 
     return this.http.get<StockComparisonResponse>(`${this.baseUrl}/api/stocks/compare`, { params });
-  }
-
-  /**
-   * Get popular stock comparison rivalry presets
-   */
-  getPresets(): Observable<ComparisonPreset[]> {
-    return this.http.get<ComparisonPreset[]>(`${this.baseUrl}/api/stocks/compare/presets`);
   }
 }
 

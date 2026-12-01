@@ -14,6 +14,7 @@ using StockLens_Infrastructure.Repositories;
 using StockLens_Infrastructure.Seeders;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("satellite-sites.json", optional: true, reloadOnChange: true);
 builder.Configuration.AddUserSecrets<Program>(optional: true);
 
 // Allow long-running satellite cold-sync requests (15+ minutes) without Kestrel dropping keep-alive connections
@@ -133,10 +134,6 @@ builder.Services.AddSingleton<IMarketNewsCache, MarketNewsCache>();
 builder.Services.AddScoped<IMarketNewsService, MarketNewsService>();
 builder.Services.AddSingleton<MarketNewsBackgroundService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MarketNewsBackgroundService>());
-
-// Register NSE Corporate Announcements Background Poller (disabled)
-// builder.Services.AddSingleton<NseAnnouncementBackgroundService>();
-// builder.Services.AddHostedService(sp => sp.GetRequiredService<NseAnnouncementBackgroundService>());
 
 // Register Screener HTTP Client
 builder.Services.Configure<StockLens_Infrastructure.ExternalServices.Screener.ScreenerSettings>(builder.Configuration.GetSection(StockLens_Infrastructure.ExternalServices.Screener.ScreenerSettings.SectionName));
@@ -316,7 +313,7 @@ using (var scope = app.Services.CreateScope())
                 res.Summary.TotalCompanies, res.Summary.AdvanceCount, res.Summary.DeclineCount,
                 res.Summary.AveragePe, res.Summary.AverageMarketCapCr, res.Summary.SectorChangePercent);
             
-            logger.LogInformation("   Top Seeded Constituents & Dynamic Badges:");
+            logger.LogInformation("Top Seeded Constituents & Dynamic Badges:");
             foreach (var st in res.Stocks.Take(5))
             {
                 var badges = st.Badges != null && st.Badges.Count > 0 ? string.Join(" | ", st.Badges) : (st.PrimaryBadge ?? "None");

@@ -34,41 +34,6 @@ namespace StockLens_Infrastructure.ExternalServices.BharatStock
             _httpClient.BaseAddress = new Uri(_settings.BaseUrl);
         }
 
-        public async Task<List<BharatStockIndexModel>> GetIndicesAsync(string? category = null, CancellationToken cancellationToken = default)
-        {
-            try
-            {
-                var endpoint = "v1/indices";
-                if (!string.IsNullOrWhiteSpace(category))
-                {
-                    endpoint += $"?category={HttpUtility.UrlEncode(category)}";
-                }
-
-                using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
-
-                if (!string.IsNullOrWhiteSpace(_settings.ApiKey))
-                {
-                    var cleanApiKey = System.Text.RegularExpressions.Regex.Replace(_settings.ApiKey, @"[^\x20-\x7E]", "").Trim();
-                    if (!string.IsNullOrWhiteSpace(cleanApiKey))
-                    {
-                        request.Headers.TryAddWithoutValidation("X-API-Key", cleanApiKey);
-                    }
-                }
-
-                var response = await _httpClient.SendAsync(request, cancellationToken);
-                response.EnsureSuccessStatusCode();
-                var json = await response.Content.ReadAsStringAsync(cancellationToken);
-                
-                var wrapper = JsonSerializer.Deserialize<BharatStockDealsApiResponseWrapper<BharatStockIndexModel>>(json, JsonOptions);
-                return wrapper?.Data ?? new List<BharatStockIndexModel>();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching indices from BharatStock");
-                return new List<BharatStockIndexModel>();
-            }
-        }
-
         public async Task<JsonElement> GetIndexCompaniesAsync(string indexName, CancellationToken cancellationToken = default)
         {
             try

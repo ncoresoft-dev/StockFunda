@@ -96,12 +96,6 @@ namespace StockLens_Infrastructure.ExternalServices.IndianApi
             };
         }
 
-        public async Task<decimal?> GetCurrentPriceAsync(string symbol, string? exchange = "NSE", CancellationToken cancellationToken = default)
-        {
-            var quote = await GetLiveQuoteAsync(symbol, exchange, cancellationToken);
-            return quote?.Price;
-        }
-
         public async Task<IndianApiStockOverviewDto?> GetStockFinancialsAndOverviewAsync(
             string symbol,
             string? exchange = "NSE",

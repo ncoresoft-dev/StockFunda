@@ -139,34 +139,18 @@ namespace StockLens_BusinessLayer.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[MarketIndicesService] BSE API unavailable or IP blocked ({ex.Message}), switching to Tier 3 canonical dataset.");
+                Console.WriteLine($"[MarketIndicesService] BSE API unavailable or IP blocked ({ex.Message}).");
             }
 
             // =========================================================================
-            // TIER 3: Canonical Sensex Dataset Fallback (Guarantees zero downtime if IP blocked)
-            // =========================================================================
-            try
-            {
-                var canonicalList = await LoadCanonicalSensexConstituentsAsync(cancellationToken);
-                if (canonicalList.Any())
-                {
-                    return await SaveAndEnrichConstituentsAsync(indexName, canonicalList, cancellationToken);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[MarketIndicesService] Canonical Sensex fallback error: {ex.Message}");
-            }
-
-            // =========================================================================
-            // TIER 4: Stale DB fallback if present
+            // TIER 3: Stale DB fallback if present
             // =========================================================================
             if (existingDbRecords.Any())
             {
                 return await EnrichWithLiveStockFinancialsAsync(existingDbRecords, cancellationToken);
             }
 
-            return new List<MarketIndexCompanyDto>();
+            throw new InvalidOperationException("Failed to fetch BSE SENSEX constituents from the live API and no cached database records are available.");
         }
 
         private async Task<List<MarketIndexCompanyDto>> ParseBseConstituentsTableAsync(
@@ -225,72 +209,6 @@ namespace StockLens_BusinessLayer.Services
             return discoveredList;
         }
 
-        private async Task<List<MarketIndexCompanyDto>> LoadCanonicalSensexConstituentsAsync(CancellationToken cancellationToken)
-        {
-            var pathsToTry = new[]
-            {
-                Path.Combine(AppContext.BaseDirectory, "Seeders", "Data", "sensex_constituents.json"),
-                Path.Combine(Directory.GetCurrentDirectory(), "Seeders", "Data", "sensex_constituents.json"),
-                Path.Combine(Directory.GetCurrentDirectory(), "..", "StockLens_Infrastructure", "Seeders", "Data", "sensex_constituents.json")
-            };
-
-            string? validPath = null;
-            foreach (var p in pathsToTry)
-            {
-                if (File.Exists(p))
-                {
-                    validPath = p;
-                    break;
-                }
-            }
-
-            if (validPath == null)
-            {
-                return new List<MarketIndexCompanyDto>();
-            }
-
-            using var stream = File.OpenRead(validPath);
-            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-
-            var list = new List<MarketIndexCompanyDto>();
-            var allCompanies = await _context.CompanyMaster.AsNoTracking().ToListAsync(cancellationToken);
-            var compBySymbol = allCompanies.ToDictionary(c => c.Symbol.Trim().ToUpperInvariant(), c => c, StringComparer.OrdinalIgnoreCase);
-
-            var knownConstituents = await _context.MarketIndexConstituents
-                .AsNoTracking()
-                .Where(c => (c.Price != null && c.Price > 0) || (c.MarketCap != null && c.MarketCap > 0))
-                .ToListAsync(cancellationToken);
-            var knownBySymbol = knownConstituents
-                .GroupBy(c => c.Symbol.Trim().ToUpperInvariant())
-                .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.LastUpdated).First(), StringComparer.OrdinalIgnoreCase);
-
-            foreach (var item in doc.RootElement.EnumerateArray())
-            {
-                var symbol = item.TryGetProperty("symbol", out var symEl) ? symEl.GetString() : null;
-                var compName = item.TryGetProperty("companyName", out var nameEl) ? nameEl.GetString() : null;
-                var sector = item.TryGetProperty("sector", out var secEl) ? secEl.GetString() : null;
-
-                if (string.IsNullOrWhiteSpace(symbol)) continue;
-                var upperSym = symbol.Trim().ToUpperInvariant();
-
-                compBySymbol.TryGetValue(upperSym, out var dbComp);
-                knownBySymbol.TryGetValue(upperSym, out var kc);
-
-                list.Add(new MarketIndexCompanyDto
-                {
-                    Symbol = upperSym,
-                    CompanyName = dbComp?.CompanyName ?? compName ?? upperSym,
-                    Sector = dbComp?.Sector ?? sector ?? "Equities",
-                    LogoUrl = dbComp?.LogoUrl,
-                    WebsiteUrl = dbComp?.WebsiteUrl,
-                    Price = kc?.Price,
-                    MarketCap = kc?.MarketCap
-                });
-            }
-
-            return list;
-        }
-
         public async Task<IEnumerable<MarketIndexCompanyDto>> GetBankNiftyCompaniesAsync(CancellationToken cancellationToken = default)
         {
             const string indexName = "NIFTY BANK";
@@ -335,96 +253,14 @@ namespace StockLens_BusinessLayer.Services
             }
 
             // =========================================================================
-            // TIER 3: Canonical Bank Nifty Dataset Fallback (Guarantees zero downtime)
-            // =========================================================================
-            try
-            {
-                var canonicalList = await LoadCanonicalBankNiftyConstituentsAsync(cancellationToken);
-                if (canonicalList.Any())
-                {
-                    return await SaveAndEnrichConstituentsAsync(indexName, canonicalList, cancellationToken);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[MarketIndicesService] Canonical Bank Nifty fallback error: {ex.Message}");
-            }
-
-            // =========================================================================
-            // TIER 4: Stale DB fallback if present
+            // TIER 3: Stale DB fallback if present
             // =========================================================================
             if (existingDbRecords.Any())
             {
                 return await EnrichWithLiveStockFinancialsAsync(existingDbRecords, cancellationToken);
             }
 
-            return new List<MarketIndexCompanyDto>();
-        }
-
-        private async Task<List<MarketIndexCompanyDto>> LoadCanonicalBankNiftyConstituentsAsync(CancellationToken cancellationToken)
-        {
-            var pathsToTry = new[]
-            {
-                Path.Combine(AppContext.BaseDirectory, "Seeders", "Data", "banknifty_constituents.json"),
-                Path.Combine(Directory.GetCurrentDirectory(), "Seeders", "Data", "banknifty_constituents.json"),
-                Path.Combine(Directory.GetCurrentDirectory(), "..", "StockLens_Infrastructure", "Seeders", "Data", "banknifty_constituents.json")
-            };
-
-            string? validPath = null;
-            foreach (var p in pathsToTry)
-            {
-                if (File.Exists(p))
-                {
-                    validPath = p;
-                    break;
-                }
-            }
-
-            if (validPath == null)
-            {
-                return new List<MarketIndexCompanyDto>();
-            }
-
-            using var stream = File.OpenRead(validPath);
-            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-
-            var list = new List<MarketIndexCompanyDto>();
-            var allCompanies = await _context.CompanyMaster.AsNoTracking().ToListAsync(cancellationToken);
-            var compBySymbol = allCompanies.ToDictionary(c => c.Symbol.Trim().ToUpperInvariant(), c => c, StringComparer.OrdinalIgnoreCase);
-
-            var knownConstituents = await _context.MarketIndexConstituents
-                .AsNoTracking()
-                .Where(c => (c.Price != null && c.Price > 0) || (c.MarketCap != null && c.MarketCap > 0))
-                .ToListAsync(cancellationToken);
-            var knownBySymbol = knownConstituents
-                .GroupBy(c => c.Symbol.Trim().ToUpperInvariant())
-                .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.LastUpdated).First(), StringComparer.OrdinalIgnoreCase);
-
-            foreach (var item in doc.RootElement.EnumerateArray())
-            {
-                var symbol = item.TryGetProperty("symbol", out var symEl) ? symEl.GetString() : null;
-                var compName = item.TryGetProperty("companyName", out var nameEl) ? nameEl.GetString() : null;
-                var sector = item.TryGetProperty("sector", out var secEl) ? secEl.GetString() : null;
-
-                if (string.IsNullOrWhiteSpace(symbol)) continue;
-                var upperSym = symbol.Trim().ToUpperInvariant();
-
-                compBySymbol.TryGetValue(upperSym, out var dbComp);
-                knownBySymbol.TryGetValue(upperSym, out var kc);
-
-                list.Add(new MarketIndexCompanyDto
-                {
-                    Symbol = upperSym,
-                    CompanyName = dbComp?.CompanyName ?? compName ?? upperSym,
-                    Sector = dbComp?.Sector ?? sector ?? "Financial Services",
-                    LogoUrl = dbComp?.LogoUrl,
-                    WebsiteUrl = dbComp?.WebsiteUrl,
-                    Price = kc?.Price,
-                    MarketCap = kc?.MarketCap
-                });
-            }
-
-            return list;
+            throw new InvalidOperationException("Failed to fetch NIFTY BANK constituents from the live API and no cached database records are available.");
         }
 
         private async Task<List<MarketIndexCompanyDto>> SaveAndEnrichConstituentsAsync(

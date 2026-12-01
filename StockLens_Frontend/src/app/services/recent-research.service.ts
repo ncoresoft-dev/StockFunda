@@ -38,13 +38,6 @@ export class RecentResearchService {
   readonly recentSymbols = signal<string[]>(this.loadFromStorage());
 
   /**
-   * Returns current recent symbols array
-   */
-  getRecentSymbols(): string[] {
-    return this.recentSymbols();
-  }
-
-  /**
    * Adds or bumps a stock symbol in the user's browser history (localStorage).
    * Safely caps the history to a maximum of 6 stocks.
    */
@@ -59,15 +52,6 @@ export class RecentResearchService {
 
     this.recentSymbols.set(updated);
     this.saveToStorage(updated);
-  }
-
-  /**
-   * Backwards compatible helper
-   */
-  addRecentView(stock: { symbol: string }): void {
-    if (stock && stock.symbol) {
-      this.addRecentSymbol(stock.symbol);
-    }
   }
 
   /**

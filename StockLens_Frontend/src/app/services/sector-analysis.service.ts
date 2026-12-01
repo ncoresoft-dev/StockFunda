@@ -13,13 +13,6 @@ export class SectorAnalysisService {
   constructor(private http: HttpClient) {}
 
   /**
-   * Get all available sectors in the platform
-   */
-  getAvailableSectors(): Observable<string[]> {
-    return this.http.get<string[]>(`${this.baseUrl}/api/sectors`);
-  }
-
-  /**
    * Get complete sector analysis, heatmap constituents, and peer rankings
    */
   getSectorAnalysis(sector?: string): Observable<SectorAnalysisResponse> {

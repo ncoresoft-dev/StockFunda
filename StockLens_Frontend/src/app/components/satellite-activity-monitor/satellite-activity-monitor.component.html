@@ -2,8 +2,8 @@
   <!-- Top Cockpit Navigation Bar -->
   <app-header class="is-sticky" pageTag="Satellite Monitor" tagline="EARTH OBSERVATION & INDUSTRIAL ACTIVITY"
     [showSearch]="true" [showBackButton]="true"
-    [backButtonText]="'Back to ' + (selectedSite().companySymbol || 'RELIANCE')"
-    [backButtonUrl]="'/stock/' + (selectedSite().companySymbol || 'RELIANCE')"
+    [backButtonText]="'Back to ' + (selectedSite().companySymbol || 'IOC')"
+    [backButtonUrl]="'/stock/' + (selectedSite().companySymbol || 'IOC')"
     [isLoading]="isImageLoading() || chartState() === 'loading' || isRefreshing()">
   </app-header>
 
@@ -51,8 +51,8 @@
             </svg>
             Mapbox Satellite & Aerial AI
           </span>
-          <span class="sector-pill" [class.steel]="isSteelSite()">
-            {{ isSteelSite() ? '⚒️ Steel/Metals' : '🏭 Oil & Gas' }}
+          <span class="sector-pill" [class.steel]="isSteelSite() || hasFurnaceHeat()">
+            {{ selectedSite().sector || 'Oil & Gas' }}
           </span>
           <span class="live-dot-badge">
             <span class="pulse-dot"></span> Earth Observation Live

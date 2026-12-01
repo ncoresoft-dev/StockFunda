@@ -98,7 +98,7 @@ namespace StockLens_UnitTests
             var service = new StockShareholdingService(
                 stockRepo, shareholdingRepo, companyRepo, indianApiMock.Object, bharatStockMock.Object, _mapper, NullLogger<StockShareholdingService>.Instance);
 
-            var result = await service.GetShareholdingByStockIdAsync(10, forceRefresh: false);
+            var result = await service.GetShareholdingBySymbolAsync("RELIANCE", forceRefresh: false);
 
             result.Should().NotBeNull();
             result.Symbol.Should().Be("RELIANCE");
@@ -172,7 +172,7 @@ namespace StockLens_UnitTests
             var service = new StockShareholdingService(
                 stockRepo, shareholdingRepo, companyRepo, indianApiMock.Object, bharatStockMock.Object, _mapper, NullLogger<StockShareholdingService>.Instance);
 
-            var result = await service.GetShareholdingByStockIdAsync(20, forceRefresh: false);
+            var result = await service.GetShareholdingBySymbolAsync("TCS", forceRefresh: false);
 
             result.Should().NotBeNull();
             result.CurrentPeriod.Promoter.Should().Be(71.77m);
@@ -227,7 +227,7 @@ namespace StockLens_UnitTests
             var service = new StockShareholdingService(
                 stockRepo, shareholdingRepo, companyRepo, indianApiMock.Object, bharatStockMock.Object, _mapper, NullLogger<StockShareholdingService>.Instance);
 
-            var result = await service.GetShareholdingByStockIdAsync(50, forceRefresh: false);
+            var result = await service.GetShareholdingBySymbolAsync("HDFCBANK", forceRefresh: false);
 
             result.Should().NotBeNull();
             result.CurrentPeriod.Promoter.Should().BeNull(); // Preserved as null, NOT converted to 0
@@ -279,7 +279,7 @@ namespace StockLens_UnitTests
             var service = new StockShareholdingService(
                 stockRepo, shareholdingRepo, companyRepo, indianApiMock.Object, bharatStockMock.Object, _mapper, NullLogger<StockShareholdingService>.Instance);
 
-            var result = await service.GetShareholdingByStockIdAsync(60, forceRefresh: false);
+            var result = await service.GetShareholdingBySymbolAsync("SBIN", forceRefresh: false);
 
             result.Should().NotBeNull();
             result.CurrentPeriod.Promoter.Should().Be(57.49m);
@@ -343,7 +343,7 @@ namespace StockLens_UnitTests
             var service = new StockShareholdingService(
                 stockRepo, shareholdingRepo, companyRepo, indianApiMock.Object, bharatStockMock.Object, _mapper, NullLogger<StockShareholdingService>.Instance);
 
-            var result = await service.GetShareholdingByStockIdAsync(70, forceRefresh: true);
+            var result = await service.GetShareholdingBySymbolAsync("RELIANCE", forceRefresh: true);
 
             // Verify existing FII and DII were protected and preserved
             result.CurrentPeriod.Promoter.Should().Be(50.50m);
@@ -386,7 +386,7 @@ namespace StockLens_UnitTests
             var service = new StockShareholdingService(
                 stockRepo, shareholdingRepo, companyRepo, indianApiMock.Object, bharatStockMock.Object, _mapper, NullLogger<StockShareholdingService>.Instance);
 
-            var result = await service.GetShareholdingByStockIdAsync(80, forceRefresh: false);
+            var result = await service.GetShareholdingBySymbolAsync("INFY", forceRefresh: false);
 
             result.CurrentPeriod.Total.Should().Be(99.98m);
             result.Validation.Should().NotBeNull();

@@ -13,11 +13,6 @@ namespace StockLens_Infrastructure.ExternalServices.Screener
         Task<IReadOnlyList<ScreenerDocumentItem>> GetAnnualReportsAsync(string symbol, CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Fetches quarterly Conference Call transcripts, PPTs, and audio recordings.
-        /// </summary>
-        Task<IReadOnlyList<ScreenerDocumentItem>> GetConcallsAsync(string symbol, CancellationToken cancellationToken = default);
-
-        /// <summary>
         /// Fetches all filings and documents available for a stock (Annual Reports, Concalls, Credit Ratings).
         /// </summary>
         Task<IReadOnlyList<ScreenerDocumentItem>> GetAllDocumentsAsync(string symbol, CancellationToken cancellationToken = default);

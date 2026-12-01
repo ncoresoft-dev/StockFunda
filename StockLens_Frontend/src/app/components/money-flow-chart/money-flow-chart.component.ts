@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SectorAnalysisService } from '../../services/sector-analysis.service';
-import { MoneyFlowResponse, SectorFlowItem, StockFlowItem } from '../../models/sector-analysis.model';
+import { MoneyFlowResponse, StockFlowItem } from '../../models/sector-analysis.model';
 
 export interface FlowStrand {
   id: string;

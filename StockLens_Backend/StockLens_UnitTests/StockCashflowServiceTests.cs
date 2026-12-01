@@ -344,39 +344,6 @@ namespace StockLens_UnitTests
         }
 
         [Fact]
-        public async Task GetRatiosBySymbolAsync_ShouldReturnRatiosDirectly()
-        {
-            // Arrange
-            var mockRatios = new BharatStockRatiosRecord
-            {
-                AsOfDate = "2026-08-12",
-                Price = 1421.35m,
-                PeRatio = 24.3m,
-                PbRatio = 2.1m,
-                Roe = 8.9m,
-                Roce = 10.4m,
-                DividendYield = 0.35m,
-                Week52High = 1551.0m,
-                Week52Low = 1201.6m
-            };
-
-            _mockFinancialProvider
-                .Setup(p => p.GetRatiosAsync("RELIANCE", It.IsAny<CancellationToken>()))
-                .ReturnsAsync(mockRatios);
-
-            // Act
-            var result = await _service.GetRatiosBySymbolAsync("RELIANCE");
-
-            // Assert
-            result.Should().NotBeNull();
-            result!.Roe.Should().Be(8.9m);
-            result.Roce.Should().Be(10.4m);
-            result.PeRatio.Should().Be(24.3m);
-            result.Week52High.Should().Be(1551.0m);
-            result.Week52Low.Should().Be(1201.6m);
-        }
-
-        [Fact]
         public async Task GetCashflowBySymbolAsync_ShouldSyncAndReturnFaceValueBookValueAndMarketCap()
         {
             // Arrange

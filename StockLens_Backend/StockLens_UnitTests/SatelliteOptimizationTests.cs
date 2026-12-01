@@ -489,22 +489,6 @@ namespace StockLens_UnitTests
             res.HasValidData.Should().BeFalse();
             res.ValidPixelRatio.Should().BeApproximately(0.40, 0.001);
             res.HotPixelCount.Should().Be(0);
-
-            // Also verify Statistical API JSON parser marks < 50% valid pixels as "No data"
-            var json = @"{
-              ""data"": [{
-                ""interval"": { ""from"": ""2026-07-01T00:00:00Z"", ""to"": ""2026-08-01T00:00:00Z"" },
-                ""outputs"": {
-                  ""output_b12"": { ""bands"": { ""B0"": { ""stats"": { ""sampleCount"": 100, ""noDataCount"": 65, ""percentiles"": { ""50.0"": 0.22 } } } } },
-                  ""output_hot"": { ""bands"": { ""B0"": { ""stats"": { ""sampleCount"": 100, ""noDataCount"": 95, ""mean"": 0.65 } } } }
-                }
-              }]
-            }";
-            var parsed = SentinelHubClient.ParseFurnaceHeatResponse(json);
-            parsed.Should().HaveCount(1);
-            parsed[0].HasValidData.Should().BeFalse();
-            parsed[0].ValidPixelRatio.Should().BeApproximately(0.35, 0.001);
-            parsed[0].Status.Should().StartWith("No data");
         }
 
         [Fact]

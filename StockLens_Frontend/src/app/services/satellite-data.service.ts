@@ -9,7 +9,6 @@ import {
   MonthlyNo2Series,
   FurnaceHeatSeries,
   SatelliteDetectionResponse,
-  SatelliteActivityDashboard,
   SatelliteSyncStatus
 } from '../models/satellite-activity.model';
 
@@ -31,16 +30,6 @@ export class SatelliteDataService {
       params = params.set('sector', sector.trim());
     }
     return this.http.get<IndustrialSite[]>(`${this.baseUrl}/api/satellite/sites`, { params });
-  }
-
-  getActivity(siteId?: string, refresh: boolean = false): Observable<SatelliteActivityDashboard> {
-    let params = new HttpParams().set('refresh', refresh.toString());
-    if (siteId && siteId.trim().length > 0) {
-      params = params.set('siteId', siteId.trim());
-    }
-    return this.http
-      .get<SatelliteActivityDashboard>(`${this.baseUrl}/api/satellite/activity`, { params })
-      .pipe(timeout(SATELLITE_CHART_TIMEOUT_MS));
   }
 
   getImage(siteId?: string, refresh: boolean = false): Observable<SatelliteImage> {
@@ -93,10 +82,5 @@ export class SatelliteDataService {
       params = params.set('siteId', siteId.trim());
     }
     return this.http.get<SatelliteDetectionResponse>(`${this.baseUrl}/api/satellite/detection`, { params });
-  }
-
-  getRawImageUrl(siteId?: string, refresh: boolean = false): string {
-    const sId = siteId ? encodeURIComponent(siteId) : 'reliance-jamnagar';
-    return `${this.baseUrl}/api/satellite/image/raw?siteId=${sId}&refresh=${refresh}`;
   }
 }

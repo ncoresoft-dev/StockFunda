@@ -9,8 +9,7 @@ import {
   Nifty50StockItem,
   IndexAttributionResponse,
   IndexContributor,
-  IndexChartSlice,
-  IndexTugOfWar
+  IndexChartSlice
 } from '../../models/stock-index.model';
 
 import { AdminAnnualReportModalComponent } from '../admin-annual-report-modal/admin-annual-report-modal.component';

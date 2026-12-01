@@ -64,9 +64,7 @@ namespace StockLens_Infrastructure.ExternalServices.Mapbox
             }
             else
             {
-                // Fallback default coordinates: Reliance Jamnagar Refinery full AOI
-                requestUrl = BuildBoundingBoxRequestUrl(baseUrl, 69.820, 22.300, 69.910, 22.390, width, height);
-                _logger.LogInformation("[Mapbox] Requesting high-res satellite image by default full BoundingBox for {SiteId} ({Width}x{Height}@2x)", site.Id, width, height);
+                throw new InvalidOperationException($"Site '{site.Id}' does not have valid BoundingBox or Center coordinates configured for Mapbox imagery.");
             }
 
             return await DownloadStaticImageAsync(requestUrl, site.Id, width, height, cancellationToken);
