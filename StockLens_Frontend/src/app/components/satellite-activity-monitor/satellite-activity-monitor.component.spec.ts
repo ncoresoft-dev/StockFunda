@@ -424,4 +424,30 @@ describe('SatelliteActivityMonitorComponent (Loading States, Sector UI & Furnace
     expect(tableText).toContain('Site: 95.00 µmol/m²');
     expect(tableText).toContain('Control: 37.00 µmol/m²');
   });
+
+  it('reconciles selectedSiteId to the resolved site when the default/query site is absent from sitesList', () => {
+    mockService.getSites.mockReturnValueOnce(of([
+      {
+        id: 'ioc-panipat',
+        name: 'IOCL Panipat Refinery',
+        companySymbol: 'IOC',
+        sector: 'Oil & Gas',
+        secondarySignal: 'None',
+        description: 'Panipat refinery',
+        boundingBox: [76.8, 29.4, 76.9, 29.5],
+        imageDaysBack: 90,
+        maxCloudCoverage: 20
+      }
+    ]));
+
+    fixture.detectChanges();
+    expect(component.selectedSiteId()).toBe('ioc-panipat');
+    expect(mockService.getNo2Series).toHaveBeenCalledWith('ioc-panipat', 24, false);
+
+    no2SubjectsBySite['ioc-panipat'].next(makeSeries('ioc-panipat', true));
+    fixture.detectChanges();
+
+    expect(component.chartState()).toBe('ready');
+    expect(component.no2Series()?.siteId).toBe('ioc-panipat');
+  });
 });

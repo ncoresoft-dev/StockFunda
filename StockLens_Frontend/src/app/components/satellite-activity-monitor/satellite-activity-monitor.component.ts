@@ -384,10 +384,20 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
           this.hasInitialized = true;
           this.selectedSiteId.set(siteParam);
           this.loadInitialData();
-        } else if (siteParam.toLowerCase() !== this.selectedSiteId().toLowerCase()) {
-          this.selectedSiteId.set(siteParam);
-          this.resetSiteVisualState();
-          this.fetchSiteActivity(false);
+        } else {
+          const current = this.selectedSite();
+          const paramNorm = siteParam.trim().toLowerCase();
+          const matchesCurrent =
+            paramNorm === this.selectedSiteId().trim().toLowerCase() ||
+            (current.companySymbol && paramNorm === current.companySymbol.trim().toLowerCase());
+          if (!matchesCurrent) {
+            this.selectedSiteId.set(siteParam);
+            if (this.sites().length > 0 && this.selectedSite().id) {
+              this.selectedSiteId.set(this.selectedSite().id);
+            }
+            this.resetSiteVisualState();
+            this.fetchSiteActivity(false);
+          }
         }
       })
     );
@@ -403,6 +413,12 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
       next: (sitesList) => {
         if (sitesList && sitesList.length > 0) {
           this.sites.set(sitesList);
+          // Reconcile selectedSiteId with the resolved site from sitesList so UI, API requests,
+          // and isCurrentSiteMatch() all reference the same site when the initial/query site is absent.
+          const resolvedSiteId = this.selectedSite().id;
+          if (resolvedSiteId) {
+            this.selectedSiteId.set(resolvedSiteId);
+          }
           this.fetchSiteActivity(false);
         } else {
           this.sites.set([]);
@@ -433,7 +449,7 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
     this.errorMessage.set(null);
     this.errorType.set(null);
 
-    const siteId = this.selectedSiteId();
+    const siteId = this.selectedSite().id || this.selectedSiteId();
     this.triggerImageAndDetectionLoad(siteId, refresh);
     this.triggerChartLoad(siteId, refresh);
     if (this.activeSignalTab() === 'furnaceHeat' && this.hasFurnaceHeat()) {
