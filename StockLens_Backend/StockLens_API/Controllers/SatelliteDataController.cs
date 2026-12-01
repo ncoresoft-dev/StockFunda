@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using StockLens_BusinessLayer.DTOs;
 using StockLens_BusinessLayer.Interfaces;
 using StockLens_Infrastructure.ExternalServices.Copernicus;
+using StockLens_Infrastructure.ExternalServices.Mapbox;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,16 +23,32 @@ namespace StockLens_API.Controllers
     {
         private readonly ISatelliteDataService _satelliteDataService;
         private readonly ISatelliteSyncManager _syncManager;
+        private readonly MapboxSettings _mapboxSettings;
         private readonly ILogger<SatelliteDataController> _logger;
 
         public SatelliteDataController(
             ISatelliteDataService satelliteDataService,
             ISatelliteSyncManager syncManager,
+            IOptions<MapboxSettings> mapboxSettings,
             ILogger<SatelliteDataController> logger)
         {
             _satelliteDataService = satelliteDataService;
             _syncManager = syncManager;
+            _mapboxSettings = mapboxSettings.Value;
             _logger = logger;
+        }
+
+        /// <summary>
+        /// Returns public client configuration (such as the Mapbox public access token) for the interactive satellite map.
+        /// </summary>
+        [HttpGet("config")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public IActionResult GetClientConfig()
+        {
+            return Ok(new
+            {
+                mapboxToken = (_mapboxSettings.AccessToken ?? string.Empty).Trim()
+            });
         }
 
         /// <summary>

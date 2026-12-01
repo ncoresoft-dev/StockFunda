@@ -141,6 +141,7 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
   viewMode = signal<'interactive' | 'static'>('interactive');
   private cardMap: any = null;
   private modalMap: any = null;
+  private mapboxToken: string = environment.mapboxToken?.trim() || '';
 
   // Facility Structure Detection (Storage Tanks Only)
   detection = signal<SatelliteDetectionResponse | null>(null);
@@ -377,6 +378,20 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
   }
 
   ngOnInit(): void {
+    this.streamSubs.add(
+      this.satelliteService.getMapboxToken().subscribe(token => {
+        if (token && token !== this.mapboxToken) {
+          this.mapboxToken = token;
+          if (this.viewMode() === 'interactive') {
+            setTimeout(() => {
+              if (!this.cardMap) this.initCardMap();
+              if (this.isImageModalOpen() && !this.modalMap) this.initModalMap();
+            }, 0);
+          }
+        }
+      })
+    );
+
     this.streamSubs.add(
       this.route.queryParams.subscribe(params => {
         const siteParam = params['site'] || params['symbol'] || 'reliance-jamnagar';
@@ -869,7 +884,7 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
   }
 
   private buildSatelliteStyle(): any {
-    const token = environment.mapboxToken?.trim() || '';
+    const token = this.mapboxToken;
     return {
       version: 8,
       sources: {
@@ -911,8 +926,10 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
     fitPadding: number,
     overrideCenter: [number, number] | null = null
   ): any {
-    if (typeof mapboxgl === 'undefined') {
-      console.warn('Mapbox GL JS is not available yet');
+    if (typeof mapboxgl === 'undefined' || !this.mapboxToken) {
+      if (typeof mapboxgl === 'undefined') {
+        console.warn('Mapbox GL JS is not available yet');
+      }
       return target === 'card' ? this.cardMap : this.modalMap;
     }
 
@@ -938,7 +955,7 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
       this.visibilityListenerAttached = true;
     }
 
-    mapboxgl.accessToken = environment.mapboxToken;
+    mapboxgl.accessToken = this.mapboxToken;
 
     const bbox = this.selectedSite().boundingBox || [69.820, 22.300, 69.910, 22.390];
     const [minLon, minLat, maxLon, maxLat] = bbox;

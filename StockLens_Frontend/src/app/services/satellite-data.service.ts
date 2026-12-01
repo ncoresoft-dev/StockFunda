@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { timeout } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { catchError, map, shareReplay, timeout } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import {
   IndustrialSite,
@@ -23,6 +23,21 @@ export const SATELLITE_CHART_TIMEOUT_MS = 15 * 60 * 1000;
 export class SatelliteDataService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.apiUrl;
+  private mapboxToken$?: Observable<string>;
+
+  getMapboxToken(): Observable<string> {
+    if (!this.mapboxToken$) {
+      const fallback = environment.mapboxToken?.trim() || '';
+      this.mapboxToken$ = this.http
+        .get<{ mapboxToken?: string }>(`${this.baseUrl}/api/satellite/config`)
+        .pipe(
+          map(res => res?.mapboxToken?.trim() || fallback),
+          catchError(() => of(fallback)),
+          shareReplay(1)
+        );
+    }
+    return this.mapboxToken$;
+  }
 
   getSites(sector?: string): Observable<IndustrialSite[]> {
     let params = new HttpParams();
