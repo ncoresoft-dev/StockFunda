@@ -80,6 +80,13 @@ namespace StockLens_Infrastructure.ExternalServices.ShipFinder
                         ClassifyNearbyVessels(nearby, result, portKeyword, result.PortCode, centerLat, centerLon);
                         return result;
                     }
+
+                    if (errors.Any(e => e.Contains("status 29", StringComparison.OrdinalIgnoreCase) ||
+                                        e.Contains("status 38", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        result.ErrorMessage = string.Join(" | ", errors.Distinct());
+                        return result;
+                    }
                 }
             }
 

@@ -2207,6 +2207,12 @@ namespace StockLens_BusinessLayer.Services
                 return cached;
             }
 
+            // Serve last persisted snapshot from DB on normal loads; only call ShipFinder API when refresh=true.
+            if (!refresh)
+            {
+                return await BuildPortTrafficFromDbAsync(site, cacheKey, cancellationToken);
+            }
+
             if (_shipFinderClient == null)
             {
                 return new PortMaritimeTrafficDto
@@ -2316,6 +2322,96 @@ namespace StockLens_BusinessLayer.Services
             if (dto.IsConfigured && string.IsNullOrWhiteSpace(dto.ErrorMessage))
             {
                 _memoryCache.Set(cacheKey, dto, PortTrafficCacheDuration);
+            }
+
+            return dto;
+        }
+
+        private async Task<PortMaritimeTrafficDto> BuildPortTrafficFromDbAsync(
+            IndustrialSiteConfig site,
+            string cacheKey,
+            CancellationToken cancellationToken)
+        {
+            var dto = new PortMaritimeTrafficDto
+            {
+                SiteId = site.Id,
+                SiteName = site.Name,
+                PortName = site.Name,
+                PortCode = site.PortCode ?? "INMUN",
+                IsConfigured = true
+            };
+
+            if (_portSnapshotRepository == null)
+            {
+                return dto;
+            }
+
+            try
+            {
+                var (snapshotAtUtc, vessels) = await _portSnapshotRepository.GetLatestSnapshotAsync(site.Id, cancellationToken);
+                if (snapshotAtUtc.HasValue)
+                {
+                    dto.FetchedAtUtc = snapshotAtUtc.Value;
+                    foreach (var v in vessels)
+                    {
+                        var mapped = new PortVesselDto
+                        {
+                            Mmsi = v.Mmsi,
+                            Imo = v.Imo,
+                            ShipName = v.ShipName,
+                            ShipType = v.ShipType,
+                            Status = v.Category,
+                            Destination = v.Destination,
+                            SpeedKnots = v.SpeedKnots
+                        };
+
+                        switch (v.Category)
+                        {
+                            case "Inbound":
+                                dto.ExpectedArrivals.Add(mapped);
+                                break;
+                            case "Berthed":
+                                dto.BerthedVessels.Add(mapped);
+                                break;
+                            case "Anchored":
+                                dto.AnchoredVessels.Add(mapped);
+                                break;
+                            case "Passing":
+                                dto.PassingVessels.Add(mapped);
+                                break;
+                        }
+                    }
+
+                    dto.TotalInbound = dto.ExpectedArrivals.Count;
+                    dto.TotalBerthed = dto.BerthedVessels.Count;
+                    dto.TotalAnchored = dto.AnchoredVessels.Count;
+                    dto.TotalPassing = dto.PassingVessels.Count;
+                }
+
+                var daily = await _portSnapshotRepository.GetDailySummariesAsync(site.Id, 30, cancellationToken);
+                dto.DailySummaries = daily.Select(d => new PortDailySummaryDto
+                {
+                    Date = d.Date,
+                    DateLabel = d.DateLabel,
+                    SnapshotsCount = d.SnapshotsCount,
+                    TotalUniqueShips = d.TotalUniqueShips,
+                    ArrivedCount = d.ArrivedCount,
+                    DepartedCount = d.DepartedCount,
+                    UniqueBerthed = d.UniqueBerthed,
+                    UniqueAnchored = d.UniqueAnchored,
+                    UniqueInbound = d.UniqueInbound,
+                    UniquePassing = d.UniquePassing,
+                    LastSnapshotUtc = d.LastSnapshotUtc
+                }).ToList();
+
+                if (snapshotAtUtc.HasValue)
+                {
+                    _memoryCache.Set(cacheKey, dto, PortTrafficCacheDuration);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to load cached port traffic snapshot from DB for {SiteId}", site.Id);
             }
 
             return dto;

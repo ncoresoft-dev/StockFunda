@@ -105,6 +105,28 @@ namespace StockLens_Infrastructure.Repositories
             return summaries;
         }
 
+        public async Task<(DateTime? SnapshotAtUtc, IReadOnlyList<PortVesselSnapshot> Vessels)> GetLatestSnapshotAsync(
+            string siteId,
+            CancellationToken cancellationToken = default)
+        {
+            var latestAtUtc = await _db.PortVesselSnapshots
+                .AsNoTracking()
+                .Where(x => x.SiteId == siteId)
+                .MaxAsync(x => (DateTime?)x.SnapshotAtUtc, cancellationToken);
+
+            if (!latestAtUtc.HasValue)
+            {
+                return (null, Array.Empty<PortVesselSnapshot>());
+            }
+
+            var vessels = await _db.PortVesselSnapshots
+                .AsNoTracking()
+                .Where(x => x.SiteId == siteId && x.SnapshotAtUtc == latestAtUtc.Value)
+                .ToListAsync(cancellationToken);
+
+            return (latestAtUtc.Value, vessels);
+        }
+
         private async Task RollupAndPurgeOldSnapshotsAsync(string siteId, CancellationToken cancellationToken)
         {
             var rawRows = await _db.PortVesselSnapshots

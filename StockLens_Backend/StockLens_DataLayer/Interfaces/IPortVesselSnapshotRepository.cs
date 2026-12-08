@@ -34,5 +34,9 @@ namespace StockLens_DataLayer.Interfaces
             string siteId,
             int days = 30,
             CancellationToken cancellationToken = default);
+
+        Task<(DateTime? SnapshotAtUtc, IReadOnlyList<PortVesselSnapshot> Vessels)> GetLatestSnapshotAsync(
+            string siteId,
+            CancellationToken cancellationToken = default);
     }
 }
