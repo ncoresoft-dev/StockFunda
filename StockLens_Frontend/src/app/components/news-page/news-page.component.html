@@ -8,14 +8,47 @@
       <div class="hero-text-group">
         <h1 class="hub-title">Market News Hub</h1>
         <p class="hub-subtitle">
-          Real-time macro trends, Sensex, Nifty & Indian stock market coverage refreshed automatically.
+          @if (activeTab() === 'news') {
+            Real-time macro trends, Sensex, Nifty & Indian stock market coverage refreshed automatically.
+          } @else {
+            NSE earnings call transcripts and concall PDFs synced for tracked Indian companies.
+          }
         </p>
       </div>
+
+      <!-- Section Tabs -->
+      <nav class="news-hub-tabs" role="tablist" aria-label="News Hub Sections">
+        <button
+          type="button"
+          role="tab"
+          class="hub-tab-btn"
+          [class.active]="activeTab() === 'news'"
+          [attr.aria-selected]="activeTab() === 'news'"
+          (click)="setActiveTab('news')">
+          <span>Market News</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="hub-tab-btn"
+          [class.active]="activeTab() === 'transcripts'"
+          [attr.aria-selected]="activeTab() === 'transcripts'"
+          (click)="setActiveTab('transcripts')">
+          <span>Earnings Calls</span>
+        </button>
+      </nav>
     </header>
 
-    <!-- News Content Panel -->
-    <section class="tab-content-panel animate-fade-in" aria-label="Market News">
-      <app-market-news></app-market-news>
-    </section>
+    <!-- Tab Content Panel -->
+    @if (activeTab() === 'news') {
+      <section class="tab-content-panel animate-fade-in" aria-label="Market News">
+        <app-market-news></app-market-news>
+      </section>
+    } @else {
+      <section class="tab-content-panel animate-fade-in" aria-label="Transcript Calls">
+        <app-transcripts-calls [embedded]="true"></app-transcripts-calls>
+      </section>
+    }
   </main>
 </div>

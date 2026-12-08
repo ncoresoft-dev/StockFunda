@@ -498,20 +498,10 @@ namespace StockLens_BusinessLayer.Services
 
         private static List<string> ParseKeyPoints(string? keyPointsJson, string? about)
         {
-            if (!string.IsNullOrWhiteSpace(keyPointsJson))
+            var list = Helpers.KeyPointsHelper.TryDeserialize(keyPointsJson);
+            if (list != null)
             {
-                try
-                {
-                    var list = JsonSerializer.Deserialize<List<string>>(keyPointsJson);
-                    if (list != null && list.Count > 0)
-                    {
-                        return list;
-                    }
-                }
-                catch
-                {
-                    // Ignore JSON parsing failure
-                }
+                return list;
             }
 
             if (!string.IsNullOrWhiteSpace(about))

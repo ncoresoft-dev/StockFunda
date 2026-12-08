@@ -42,7 +42,7 @@
         (click)="markAllAsSeen()"
         title="Mark all fresh filings as seen"
       >
-        <span class="check-ico">✓</span>
+        <span>✓</span>
         <span>Mark {{ newCountSinceLastVisit() }} as seen</span>
       </button>
       }
@@ -227,7 +227,7 @@
                   <line x1="16" y1="17" x2="8" y2="17"></line>
                   <polyline points="10 9 9 9 8 9"></polyline>
                 </svg>
-                <span class="pdf-btn-label">Official Disclosure PDF</span>
+                <span>Official Disclosure PDF</span>
                 @if (item.attachmentFileSize) {
                 <span class="file-size-tag">{{ item.attachmentFileSize }}</span>
                 }

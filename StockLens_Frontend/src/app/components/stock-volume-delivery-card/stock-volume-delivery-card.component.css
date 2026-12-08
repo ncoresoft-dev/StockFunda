@@ -399,11 +399,6 @@
   background: rgba(248, 113, 113, 0.1);
 }
 
-.dot-pct {
-  background: #38bdf8;
-  box-shadow: 0 0 5px rgba(56, 189, 248, 0.6);
-}
-
 /* 3. Delivery % */
 .pct-val-row {
   display: flex;
@@ -456,7 +451,8 @@
    RESPONSIVE DESIGN
    ========================================================================== */
 @media (max-width: 768px) {
-  .delivery-columns-grid {
+  .delivery-columns-grid,
+  .delivery-skeleton-grid {
     grid-template-columns: 1fr;
   }
 

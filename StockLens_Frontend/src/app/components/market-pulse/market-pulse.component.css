@@ -47,28 +47,9 @@
 }
 
 /* Legacy fallback container */
-.market-pulse-card {
-  background: #ffffff;
-  border: 1px solid #e2e8d0;
-  border-radius: 20px;
-  padding: 24px 28px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
-  box-sizing: border-box;
-  width: 100%;
-}
-
 /* =========================================================================
    Top Header Bar inside the White Box
    ========================================================================= */
-.pulse-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 22px;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .indices-header-row {
   display: flex;
   align-items: center;
@@ -499,7 +480,6 @@
   font-weight: 500;
 }
 
-
 /* =========================================================================
    Error & Empty States
    ========================================================================= */
@@ -732,39 +712,52 @@
   100% { background-position: 200% 0; }
 }
 
-
 /* =========================================================================
    Responsive Breakpoints for Outer Layout
    ========================================================================= */
 @media (max-width: 1240px) {
   .market-pulse-grid-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 }
 
 @media (max-width: 960px) {
   .pulse-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 768px) {
   .indices-container-card,
   .news-container-card {
-    padding: 18px 16px;
+    padding: 16px 14px;
     border-radius: 16px;
+    overflow: hidden;
   }
 
-  .pulse-cards-grid {
-    grid-template-columns: 1fr;
-  }
-
+  .pulse-header-row,
   .indices-header-row,
   .news-header-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .pulse-title-group {
+    width: 100%;
+  }
+
+  .pulse-timeframes-bar {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 680px) {
+  .pulse-cards-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .price-stack {

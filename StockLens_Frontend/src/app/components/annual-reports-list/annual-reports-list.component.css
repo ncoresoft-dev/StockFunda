@@ -58,124 +58,6 @@ app-header {
   flex-shrink: 0;
 }
 
-.directory-top-header {
-  height: 60px;
-  min-height: 60px;
-  flex-shrink: 0;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 28px;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.brand-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  user-select: none;
-}
-
-.brand-icon {
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  flex-shrink: 0;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.brand-box:hover .brand-icon {
-  transform: scale(1.08) translateY(-1px);
-}
-
-.brand-icon .brand-logo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
-  transition: filter 0.25s ease;
-}
-
-.brand-box:hover .brand-logo-img {
-  filter: drop-shadow(0 4px 14px rgba(16, 185, 129, 0.45));
-}
-
-.brand-title {
-  font-family: 'Outfit', sans-serif;
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #0f172a;
-}
-
-.brand-highlight {
-  color: #0284c7;
-}
-
-.header-divider {
-  width: 1px;
-  height: 22px;
-  background: #e2e8f0;
-}
-
-.header-page-tag {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: #64748b;
-  letter-spacing: 0.02em;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.btn-back-home {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #334155;
-  font-size: 0.84rem;
-  font-weight: 600;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 10px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-}
-
-.btn-back-home:hover {
-  background: #f0f9ff;
-  border-color: #0284c7;
-  color: #0284c7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
-}
-
-.btn-back-home svg {
-  width: 15px;
-  height: 15px;
-}
-
 /* 2. Hero Section */
 .hero-section {
   padding: 28px 28px 20px;
@@ -793,18 +675,45 @@ app-header {
 
 @media (max-width: 768px) {
   .hero-section {
-    padding: 24px 16px 20px;
+    padding: 20px 16px 16px;
     flex-direction: column;
+    gap: 16px;
+  }
+
+  .hero-title {
+    font-size: 1.6rem;
+  }
+
+  .stats-row {
+    width: 100%;
+  }
+
+  .stat-card {
+    flex: 1 1 130px;
+    min-width: 0;
+    padding: 12px 14px;
   }
 
   .controls-bar {
     padding: 0 16px;
     flex-direction: column;
     align-items: stretch;
+    gap: 12px;
   }
 
   .search-input-wrapper {
+    min-width: 0;
     max-width: 100%;
+    width: 100%;
+  }
+
+  .filters-and-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-tabs {
+    flex-wrap: wrap;
   }
 
   .directory-grid-section {
@@ -813,5 +722,16 @@ app-header {
 
   .reports-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: 1.38rem;
+  }
+
+  .btn-admin-add {
+    width: 100%;
+    justify-content: center;
   }
 }

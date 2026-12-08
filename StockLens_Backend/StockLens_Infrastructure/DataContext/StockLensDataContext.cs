@@ -25,6 +25,9 @@ namespace StockLens_Infrastructure.DataContext
         public DbSet<MarketTickerQuote> MarketTickerQuotes => Set<MarketTickerQuote>();
         public DbSet<StockAnnouncement> StockAnnouncements => Set<StockAnnouncement>();
         public DbSet<SatelliteMonthlyEmission> SatelliteMonthlyEmissions => Set<SatelliteMonthlyEmission>();
+        public DbSet<PortVesselSnapshot> PortVesselSnapshots => Set<PortVesselSnapshot>();
+        public DbSet<PortDailySummary> PortDailySummaries => Set<PortDailySummary>();
+        public DbSet<StockEarningsTranscript> StockEarningsTranscripts => Set<StockEarningsTranscript>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -655,6 +658,62 @@ namespace StockLens_Infrastructure.DataContext
 
                 entity.HasIndex(e => new { e.CompanySymbol, e.Month })
                     .HasDatabaseName("IX_SatelliteMonthlyEmissions_Symbol_Month");
+            });
+
+            // PortVesselSnapshot configuration (hot 2-day rolling buffer)
+            modelBuilder.Entity<PortVesselSnapshot>(entity =>
+            {
+                entity.ToTable("PortVesselSnapshots");
+                entity.HasKey(p => p.Id);
+
+                entity.Property(p => p.SiteId).HasMaxLength(100).IsRequired();
+                entity.Property(p => p.SnapshotDateIst).HasColumnType("date");
+                entity.Property(p => p.Mmsi).HasMaxLength(32).IsRequired();
+                entity.Property(p => p.Imo).HasMaxLength(32);
+                entity.Property(p => p.ShipName).HasMaxLength(200);
+                entity.Property(p => p.ShipType).HasMaxLength(100);
+                entity.Property(p => p.Category).HasMaxLength(32).IsRequired();
+                entity.Property(p => p.Destination).HasMaxLength(200);
+
+                entity.HasIndex(p => new { p.SiteId, p.SnapshotDateIst, p.SnapshotAtUtc })
+                    .HasDatabaseName("IX_PortVesselSnapshots_Site_Date_Time");
+            });
+
+            // PortDailySummary configuration (permanent 1-row-per-day rollup)
+            modelBuilder.Entity<PortDailySummary>(entity =>
+            {
+                entity.ToTable("PortDailySummaries");
+                entity.HasKey(d => d.Id);
+
+                entity.Property(d => d.SiteId).HasMaxLength(100).IsRequired();
+                entity.Property(d => d.DateIst).HasColumnType("date");
+
+                entity.HasIndex(d => new { d.SiteId, d.DateIst })
+                    .IsUnique()
+                    .HasDatabaseName("UX_PortDailySummaries_Site_Date");
+            });
+
+            // StockEarningsTranscript configuration
+            modelBuilder.Entity<StockEarningsTranscript>(entity =>
+            {
+                entity.ToTable("StockEarningsTranscripts");
+                entity.HasKey(t => t.Id);
+
+                entity.Property(t => t.SeqId).HasMaxLength(64).IsRequired();
+                entity.Property(t => t.Symbol).HasMaxLength(20).IsRequired();
+                entity.Property(t => t.CompanyName).HasMaxLength(250).IsRequired();
+                entity.Property(t => t.QuarterLabel).HasMaxLength(32);
+                entity.Property(t => t.Subject).HasMaxLength(500);
+                entity.Property(t => t.PdfUrl).HasMaxLength(1000).IsRequired();
+                entity.Property(t => t.FileSize).HasMaxLength(50);
+                entity.Property(t => t.DisseminationTime).HasMaxLength(64);
+
+                entity.HasIndex(t => t.SeqId)
+                    .IsUnique()
+                    .HasDatabaseName("UX_StockEarningsTranscripts_SeqId");
+
+                entity.HasIndex(t => new { t.Symbol, t.BroadcastDateTime })
+                    .HasDatabaseName("IX_StockEarningsTranscripts_Symbol_Date");
             });
         }
     }

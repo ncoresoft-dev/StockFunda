@@ -150,7 +150,7 @@
               </div>
               <div class="flanking-list">
                 @for (stock of attributionData()?.topLifters; track stock.symbol) {
-                <div class="flanking-item lifter-item"
+                <div class="flanking-item"
                      (click)="navigateToStock(stock.symbol)"
                      (mouseenter)="setSliceHover(stock.symbol)"
                      (mouseleave)="setSliceHover(null)">
@@ -179,7 +179,7 @@
                 </defs>
 
                 <!-- SVG Slices Group -->
-                <g class="slices-group">
+                <g>
                   @for (item of donutSlices(); track item.slice.id) {
                   <path
                     [attr.d]="item.path"
@@ -228,7 +228,7 @@
                 <circle cx="240" cy="240" r="113" class="donut-center-circle"></circle>
 
                 <!-- Center Content: Index Name, Live Price, Net Change Pill, Prev Close -->
-                <g class="donut-center-content">
+                <g>
                   <text x="240" y="196" text-anchor="middle" class="dc-index-name">
                     {{ attributionData()?.indexName || 'NIFTY 50' }}
                   </text>
@@ -238,9 +238,9 @@
                   </text>
 
                   <!-- Two Distinct Mini-Pills Side-by-Side (Option 3) -->
-                  <g class="dc-pills-row">
+                  <g>
                     <!-- Pill 1: Net Points Change -->
-                    <g class="dc-pill-item">
+                    <g>
                       <rect
                         x="148"
                         y="252"
@@ -261,7 +261,7 @@
                     </g>
 
                     <!-- Pill 2: Net Percentage Return -->
-                    <g class="dc-pill-item">
+                    <g>
                       <rect
                         x="260"
                         y="252"
@@ -383,7 +383,7 @@
               </div>
               <div class="flanking-list">
                 @for (stock of attributionData()?.topDraggers; track stock.symbol) {
-                <div class="flanking-item dragger-item"
+                <div class="flanking-item"
                      (click)="navigateToStock(stock.symbol)"
                      (mouseenter)="setSliceHover(stock.symbol)"
                      (mouseleave)="setSliceHover(null)">
@@ -439,31 +439,31 @@
             <div class="tow-header-row">
               <span class="tow-title">Tug of war</span>
               <div class="tow-counts">
-                <span class="tow-count green">{{ attributionData()?.tugOfWar?.liftingCount || 31 }} gainers</span>,
-                <span class="tow-count red">{{ attributionData()?.tugOfWar?.draggingCount || 19 }} losers</span>
+                <span class="tow-count green">{{ attributionData()?.tugOfWar?.liftingCount ?? 0 }} gainers</span>,
+                <span class="tow-count red">{{ attributionData()?.tugOfWar?.draggingCount ?? 0 }} losers</span>
               </div>
             </div>
 
             <div class="tow-numbers-row">
               <div class="tow-num-box green">
-                <div class="tow-main-pts">+{{ (attributionData()?.tugOfWar?.liftingPoints | number:'1.2-2') || '195.96' }}</div>
-                <div class="tow-sub-label">{{ attributionData()?.tugOfWar?.liftingCount || 31 }} lifting</div>
+                <div class="tow-main-pts">+{{ (attributionData()?.tugOfWar?.liftingPoints | number:'1.2-2') ?? '0.00' }}</div>
+                <div class="tow-sub-label">{{ attributionData()?.tugOfWar?.liftingCount ?? 0 }} lifting</div>
               </div>
               <div class="tow-num-box red">
-                <div class="tow-main-pts">{{ (attributionData()?.tugOfWar?.draggingPoints | number:'1.2-2') || '-67.01' }}</div>
-                <div class="tow-sub-label">{{ attributionData()?.tugOfWar?.draggingCount || 19 }} dragging</div>
+                <div class="tow-main-pts">{{ (attributionData()?.tugOfWar?.draggingPoints | number:'1.2-2') ?? '0.00' }}</div>
+                <div class="tow-sub-label">{{ attributionData()?.tugOfWar?.draggingCount ?? 0 }} dragging</div>
               </div>
             </div>
 
             <!-- Visual Tug of War Progress Bar -->
             <div class="tow-progress-track">
-              <div class="tow-progress-green" [style.width.%]="attributionData()?.tugOfWar?.lifterRatioPct || 74"></div>
-              <div class="tow-progress-red" [style.width.%]="100 - (attributionData()?.tugOfWar?.lifterRatioPct || 74)"></div>
+              <div class="tow-progress-green" [style.width.%]="attributionData()?.tugOfWar?.lifterRatioPct ?? 50"></div>
+              <div class="tow-progress-red" [style.width.%]="100 - (attributionData()?.tugOfWar?.lifterRatioPct ?? 50)"></div>
             </div>
 
             <!-- Narrative Text -->
             <div class="tow-summary-text">
-              {{ attributionData()?.tugOfWar?.summaryText || 'Lifters are ahead by 128.95 pts. Biggest single move: HDFCBANK +41.86' }}
+              {{ attributionData()?.tugOfWar?.summaryText ?? '' }}
             </div>
           </div>
 
@@ -472,7 +472,7 @@
             <div class="cw-header-row">
               <div class="cw-title">
                 <span>Contributors</span>
-                <span class="cw-count-badge">{{ filteredContributors().length }} of {{ attributionData()?.contributors?.length || 50 }}</span>
+                <span class="cw-count-badge">{{ filteredContributors().length }} of {{ attributionData()?.contributors?.length ?? 0 }}</span>
               </div>
             </div>
 
@@ -800,7 +800,7 @@
                 <span class="mw-sub">{{ stock.symbol }} &bull; {{ stock.sector || 'Equities' }}</span>
               </div>
             </div>
-            <div class="mw-item-right">
+            <div>
               <button type="button" class="mw-remove-btn" (click)="toggleStar($event, stock.symbol)" title="Remove from watchlist">
                 Remove
               </button>
@@ -830,7 +830,7 @@
                 <span class="mw-sub">{{ stock.symbol }} &bull; {{ stock.sector || 'Equities' }}</span>
               </div>
             </div>
-            <div class="mw-item-right">
+            <div>
               @if (isStarred(stock.symbol)) {
               <button type="button" class="mw-remove-btn" (click)="toggleStar($event, stock.symbol)">
                 Remove

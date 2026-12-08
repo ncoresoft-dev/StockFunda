@@ -198,6 +198,121 @@ namespace StockLens_Infrastructure.Migrations
                     b.ToTable("MarketTickerQuotes", (string)null);
                 });
 
+            modelBuilder.Entity("StockLens_DataLayer.Entities.PortDailySummary", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("ArrivedCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateIst")
+                        .HasColumnType("date");
+
+                    b.Property<int>("DepartedCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastSnapshotUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SiteId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SnapshotsCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalUniqueShips")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UniqueAnchored")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UniqueBerthed")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UniqueInbound")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UniquePassing")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SiteId", "DateIst")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PortDailySummaries_Site_Date");
+
+                    b.ToTable("PortDailySummaries", (string)null);
+                });
+
+            modelBuilder.Entity("StockLens_DataLayer.Entities.PortVesselSnapshot", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Destination")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Imo")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Mmsi")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("ShipName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ShipType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SiteId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("SnapshotAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("SnapshotDateIst")
+                        .HasColumnType("date");
+
+                    b.Property<double?>("SpeedKnots")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SiteId", "SnapshotDateIst", "SnapshotAtUtc")
+                        .HasDatabaseName("IX_PortVesselSnapshots_Site_Date_Time");
+
+                    b.ToTable("PortVesselSnapshots", (string)null);
+                });
+
             modelBuilder.Entity("StockLens_DataLayer.Entities.SatelliteMonthlyEmission", b =>
                 {
                     b.Property<int>("Id")
@@ -645,6 +760,77 @@ namespace StockLens_Infrastructure.Migrations
                         .HasDatabaseName("IX_StockDeals_StockId_Category_Date");
 
                     b.ToTable("StockDeals", (string)null);
+                });
+
+            modelBuilder.Entity("StockLens_DataLayer.Entities.StockEarningsTranscript", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("BroadcastDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisseminationTime")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("FetchedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileSize")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("PdfUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("QuarterLabel")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("SeqId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeqId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_StockEarningsTranscripts_SeqId");
+
+                    b.HasIndex("Symbol", "BroadcastDateTime")
+                        .HasDatabaseName("IX_StockEarningsTranscripts_Symbol_Date");
+
+                    b.ToTable("StockEarningsTranscripts", (string)null);
                 });
 
             modelBuilder.Entity("StockLens_DataLayer.Entities.StockFinancial", b =>

@@ -20,6 +20,20 @@
           69.480,
           22.970
         ],
+        "PortCode": "INMUN",
+        "MaritimeZoneBoundingBox": [
+          69.400,
+          22.500,
+          70.000,
+          22.850
+        ],
+        "AnchorMmsis": [
+          "419079800",
+          "419091300",
+          "419001944",
+          "419000102",
+          "419048800"
+        ],
         "CenterLon": 69.700,
         "CenterLat": 22.730,
         "ImageDaysBack": 90,

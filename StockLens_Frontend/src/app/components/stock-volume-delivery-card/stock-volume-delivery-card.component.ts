@@ -70,53 +70,12 @@ export class StockVolumeDeliveryCardComponent implements OnInit, OnChanges {
 
   getDayTradedVsWeekTrend(): { multiplier: number; isHigher: boolean; multiplierText: string; tooltip: string } | null {
     const d = this.deliveryData();
-    if (!d?.day?.tradedVolume || !d?.week?.tradedVolume) return null;
-
-    const dayVol = d.day.tradedVolume;
-    const weekVol = d.week.tradedVolume;
-    if (weekVol <= 0 || dayVol <= 0) return null;
-
-    const isHigher = dayVol >= weekVol;
-    const mult = isHigher ? (dayVol / weekVol) : (weekVol / dayVol);
-    const multStr = mult.toFixed(2) + 'x';
-    const arrow = isHigher ? '▲' : '▼';
-    const tag = isHigher ? 'higher' : 'lower';
-
-    const dayFmt = d.day.formattedTradedVolume || this.formatVolume(dayVol);
-    const weekFmt = d.week.formattedTradedVolume || this.formatVolume(weekVol);
-
-    return {
-      multiplier: +mult.toFixed(2),
-      isHigher,
-      multiplierText: `${arrow} ${multStr}`,
-      tooltip: `Traded Volume: ${arrow} ${multStr} ${tag} vs week avg (${dayFmt} vs ${weekFmt})`
-    };
+    return this.computeTradedTrend(d?.day, d?.week, 'week avg');
   }
 
   getDayDeliveryVsWeekTrend(): { multiplier: number; isHigher: boolean; multiplierText: string; tooltip: string } | null {
     const d = this.deliveryData();
-    if (!d?.day || !d?.week) return null;
-
-    const dayVol = d.day.deliveryVolume || (d.day.tradedVolume * (d.day.deliveryPercentage / 100));
-    const weekVol = d.week.deliveryVolume || (d.week.tradedVolume * (d.week.deliveryPercentage / 100));
-
-    if (!dayVol || !weekVol || weekVol <= 0 || dayVol <= 0) return null;
-
-    const isHigher = dayVol >= weekVol;
-    const mult = isHigher ? (dayVol / weekVol) : (weekVol / dayVol);
-    const multStr = mult.toFixed(2) + 'x';
-    const arrow = isHigher ? '▲' : '▼';
-    const tag = isHigher ? 'higher' : 'lower';
-
-    const dayFmt = d.day.formattedDeliveryVolume || this.formatVolume(dayVol);
-    const weekFmt = d.week.formattedDeliveryVolume || this.formatVolume(weekVol);
-
-    return {
-      multiplier: +mult.toFixed(2),
-      isHigher,
-      multiplierText: `${arrow} ${multStr}`,
-      tooltip: `Delivery Volume: ${arrow} ${multStr} ${tag} vs week avg (${dayFmt} vs ${weekFmt})`
-    };
+    return this.computeDeliveryTrend(d?.day, d?.week, 'week avg');
   }
 
   getDayVsWeekTrend(): { multiplier: number; isHigher: boolean; multiplierText: string; tooltip: string } | null {
@@ -125,73 +84,17 @@ export class StockVolumeDeliveryCardComponent implements OnInit, OnChanges {
 
   getDayVsWeekPtsDiff(): { diff: number; text: string; isPositive: boolean } | null {
     const d = this.deliveryData();
-    if (d?.day?.deliveryPercentage === undefined || d?.day?.deliveryPercentage === null ||
-      d?.week?.deliveryPercentage === undefined || d?.week?.deliveryPercentage === null) {
-      return null;
-    }
-    // If neither period reported real delivery percentage, do not display a misleading 0.00% badge
-    if (d.day.deliveryPercentage <= 0 && d.week.deliveryPercentage <= 0) {
-      return null;
-    }
-
-    const diff = +(d.day.deliveryPercentage - d.week.deliveryPercentage).toFixed(2);
-    const sign = diff > 0 ? '+' : '';
-    return {
-      diff,
-      text: `${sign}${diff.toFixed(2)}%`,
-      isPositive: diff >= 0
-    };
+    return this.computePtsDiff(d?.day, d?.week);
   }
 
   getWeekTradedVsMonthTrend(): { multiplier: number; isHigher: boolean; multiplierText: string; tooltip: string } | null {
     const d = this.deliveryData();
-    if (!d?.week?.tradedVolume || !d?.month?.tradedVolume) return null;
-
-    const weekVol = d.week.tradedVolume;
-    const monthVol = d.month.tradedVolume;
-    if (monthVol <= 0 || weekVol <= 0) return null;
-
-    const isHigher = weekVol >= monthVol;
-    const mult = isHigher ? (weekVol / monthVol) : (monthVol / weekVol);
-    const multStr = mult.toFixed(2) + 'x';
-    const arrow = isHigher ? '▲' : '▼';
-    const tag = isHigher ? 'higher' : 'lower';
-
-    const weekFmt = d.week.formattedTradedVolume || this.formatVolume(weekVol);
-    const monthFmt = d.month.formattedTradedVolume || this.formatVolume(monthVol);
-
-    return {
-      multiplier: +mult.toFixed(2),
-      isHigher,
-      multiplierText: `${arrow} ${multStr}`,
-      tooltip: `Traded Volume: ${arrow} ${multStr} ${tag} vs month avg (${weekFmt} vs ${monthFmt})`
-    };
+    return this.computeTradedTrend(d?.week, d?.month, 'month avg');
   }
 
   getWeekDeliveryVsMonthTrend(): { multiplier: number; isHigher: boolean; multiplierText: string; tooltip: string } | null {
     const d = this.deliveryData();
-    if (!d?.week || !d?.month) return null;
-
-    const weekVol = d.week.deliveryVolume || (d.week.tradedVolume * (d.week.deliveryPercentage / 100));
-    const monthVol = d.month.deliveryVolume || (d.month.tradedVolume * (d.month.deliveryPercentage / 100));
-
-    if (!weekVol || !monthVol || monthVol <= 0 || weekVol <= 0) return null;
-
-    const isHigher = weekVol >= monthVol;
-    const mult = isHigher ? (weekVol / monthVol) : (monthVol / weekVol);
-    const multStr = mult.toFixed(2) + 'x';
-    const arrow = isHigher ? '▲' : '▼';
-    const tag = isHigher ? 'higher' : 'lower';
-
-    const weekFmt = d.week.formattedDeliveryVolume || this.formatVolume(weekVol);
-    const monthFmt = d.month.formattedDeliveryVolume || this.formatVolume(monthVol);
-
-    return {
-      multiplier: +mult.toFixed(2),
-      isHigher,
-      multiplierText: `${arrow} ${multStr}`,
-      tooltip: `Delivery Volume: ${arrow} ${multStr} ${tag} vs month avg (${weekFmt} vs ${monthFmt})`
-    };
+    return this.computeDeliveryTrend(d?.week, d?.month, 'month avg');
   }
 
   getWeekVsMonthTrend(): { multiplier: number; isHigher: boolean; multiplierText: string; tooltip: string } | null {
@@ -200,16 +103,84 @@ export class StockVolumeDeliveryCardComponent implements OnInit, OnChanges {
 
   getWeekVsMonthPtsDiff(): { diff: number; text: string; isPositive: boolean } | null {
     const d = this.deliveryData();
-    if (d?.week?.deliveryPercentage === undefined || d?.week?.deliveryPercentage === null ||
-      d?.month?.deliveryPercentage === undefined || d?.month?.deliveryPercentage === null) {
+    return this.computePtsDiff(d?.week, d?.month);
+  }
+
+  private computeTradedTrend(
+    current: { tradedVolume: number; formattedTradedVolume?: string } | undefined,
+    baseline: { tradedVolume: number; formattedTradedVolume?: string } | undefined,
+    baselineLabel: string
+  ): { multiplier: number; isHigher: boolean; multiplierText: string; tooltip: string } | null {
+    if (!current?.tradedVolume || !baseline?.tradedVolume) return null;
+    if (baseline.tradedVolume <= 0 || current.tradedVolume <= 0) return null;
+
+    return this.formatVolumeMultiplier(
+      'Traded Volume',
+      current.tradedVolume,
+      baseline.tradedVolume,
+      current.formattedTradedVolume || this.formatVolume(current.tradedVolume),
+      baseline.formattedTradedVolume || this.formatVolume(baseline.tradedVolume),
+      baselineLabel
+    );
+  }
+
+  private computeDeliveryTrend(
+    current: { tradedVolume: number; deliveryPercentage: number; deliveryVolume?: number; formattedDeliveryVolume?: string } | undefined,
+    baseline: { tradedVolume: number; deliveryPercentage: number; deliveryVolume?: number; formattedDeliveryVolume?: string } | undefined,
+    baselineLabel: string
+  ): { multiplier: number; isHigher: boolean; multiplierText: string; tooltip: string } | null {
+    if (!current || !baseline) return null;
+
+    const currentVol = current.deliveryVolume || (current.tradedVolume * (current.deliveryPercentage / 100));
+    const baselineVol = baseline.deliveryVolume || (baseline.tradedVolume * (baseline.deliveryPercentage / 100));
+    if (!currentVol || !baselineVol || baselineVol <= 0 || currentVol <= 0) return null;
+
+    return this.formatVolumeMultiplier(
+      'Delivery Volume',
+      currentVol,
+      baselineVol,
+      current.formattedDeliveryVolume || this.formatVolume(currentVol),
+      baseline.formattedDeliveryVolume || this.formatVolume(baselineVol),
+      baselineLabel
+    );
+  }
+
+  private formatVolumeMultiplier(
+    label: string,
+    currentVol: number,
+    baselineVol: number,
+    currentFmt: string,
+    baselineFmt: string,
+    baselineLabel: string
+  ): { multiplier: number; isHigher: boolean; multiplierText: string; tooltip: string } {
+    const isHigher = currentVol >= baselineVol;
+    const mult = isHigher ? (currentVol / baselineVol) : (baselineVol / currentVol);
+    const multStr = mult.toFixed(2) + 'x';
+    const arrow = isHigher ? '▲' : '▼';
+    const tag = isHigher ? 'higher' : 'lower';
+
+    return {
+      multiplier: +mult.toFixed(2),
+      isHigher,
+      multiplierText: `${arrow} ${multStr}`,
+      tooltip: `${label}: ${arrow} ${multStr} ${tag} vs ${baselineLabel} (${currentFmt} vs ${baselineFmt})`
+    };
+  }
+
+  private computePtsDiff(
+    current: { deliveryPercentage?: number | null } | undefined,
+    baseline: { deliveryPercentage?: number | null } | undefined
+  ): { diff: number; text: string; isPositive: boolean } | null {
+    if (current?.deliveryPercentage === undefined || current?.deliveryPercentage === null ||
+      baseline?.deliveryPercentage === undefined || baseline?.deliveryPercentage === null) {
       return null;
     }
     // If neither period reported real delivery percentage, do not display a misleading 0.00% badge
-    if (d.week.deliveryPercentage <= 0 && d.month.deliveryPercentage <= 0) {
+    if (current.deliveryPercentage <= 0 && baseline.deliveryPercentage <= 0) {
       return null;
     }
 
-    const diff = +(d.week.deliveryPercentage - d.month.deliveryPercentage).toFixed(2);
+    const diff = +(current.deliveryPercentage - baseline.deliveryPercentage).toFixed(2);
     const sign = diff > 0 ? '+' : '';
     return {
       diff,

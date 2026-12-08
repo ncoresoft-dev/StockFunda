@@ -526,3 +526,36 @@
 .retry-btn:hover {
   background: #334155;
 }
+
+@media (max-width: 640px) {
+  .market-news-card {
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+
+  .news-controls-group {
+    width: 100%;
+  }
+
+  .news-search-box {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .news-search-input,
+  .news-search-input:focus {
+    width: 100%;
+  }
+
+  .featured-hero-article {
+    padding: 16px;
+  }
+
+  .hero-headline {
+    font-size: 1.05rem;
+  }
+
+  .news-feed-card {
+    padding: 14px;
+  }
+}

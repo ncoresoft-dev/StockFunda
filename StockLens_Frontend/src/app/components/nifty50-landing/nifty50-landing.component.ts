@@ -514,14 +514,19 @@ export class Nifty50LandingComponent implements OnInit, OnDestroy {
     const lifters = slices.filter(s => s.isLifter);
     const draggers = slices.filter(s => !s.isLifter);
 
-    const totalLiftAbs = lifters.reduce((sum, s) => sum + Math.abs(s.points), 0) || 1;
-    const totalDragAbs = draggers.reduce((sum, s) => sum + Math.abs(s.points), 0) || 1;
+    const totalLiftAbs = lifters.reduce((sum, s) => sum + Math.abs(s.points), 0);
+    const totalDragAbs = draggers.reduce((sum, s) => sum + Math.abs(s.points), 0);
     const totalAbs = totalLiftAbs + totalDragAbs;
 
     // Green starts at 0 deg (12 o'clock) and sweeps clockwise
     // Red continues clockwise from where green ends back to 360 deg
-    let greenSpan = (totalLiftAbs / totalAbs) * 360;
-    greenSpan = Math.max(50, Math.min(310, greenSpan));
+    let greenSpan = 0;
+    if (lifters.length > 0 && draggers.length > 0) {
+      greenSpan = totalAbs > 0 ? (totalLiftAbs / totalAbs) * 360 : 180;
+      greenSpan = Math.max(50, Math.min(310, greenSpan));
+    } else if (lifters.length > 0) {
+      greenSpan = 360;
+    }
     const redSpan = 360 - greenSpan;
 
     const cx = 240;
@@ -559,7 +564,7 @@ export class Nifty50LandingComponent implements OnInit, OnDestroy {
     // 1. Lifters (Green Slices)
     let currentAngle = 0;
     lifters.forEach((slice, idx) => {
-      const share = Math.abs(slice.points) / totalLiftAbs;
+      const share = totalLiftAbs > 0 ? Math.abs(slice.points) / totalLiftAbs : 1 / lifters.length;
       const sweep = share * greenSpan;
       const startDeg = currentAngle;
       const endDeg = currentAngle + sweep;
@@ -603,7 +608,7 @@ export class Nifty50LandingComponent implements OnInit, OnDestroy {
 
     // 2. Draggers (Red Slices)
     draggers.forEach((slice, idx) => {
-      const share = Math.abs(slice.points) / totalDragAbs;
+      const share = totalDragAbs > 0 ? Math.abs(slice.points) / totalDragAbs : 1 / draggers.length;
       const sweep = share * redSpan;
       const startDeg = currentAngle;
       const endDeg = currentAngle + sweep;
@@ -838,68 +843,54 @@ export class Nifty50LandingComponent implements OnInit, OnDestroy {
   }
 
   loadNifty50Stocks(forceRefresh: boolean): void {
-    if (this.allStocks().length === 0 && this.activeTab() === 'nifty50') {
-      this.isLoading.set(true);
-    }
-    this.indexService.getNifty50List(forceRefresh).subscribe({
-      next: (stocks) => {
-        this.allStocks.set(stocks);
-        if (this.activeTab() === 'nifty50') {
-          this.isLoading.set(false);
-        }
-      },
-      error: (err) => {
-        console.warn('Failed to load NIFTY 50 constituent data:', err);
-        if (this.allStocks().length === 0) {
-          this.allStocks.set([]);
-        }
-        if (this.activeTab() === 'nifty50') {
-          this.isLoading.set(false);
-        }
-      }
-    });
+    this.loadIndexStocks(
+      'nifty50',
+      this.allStocks,
+      () => this.indexService.getNifty50List(forceRefresh),
+      'NIFTY 50'
+    );
   }
 
   loadSensexStocks(forceRefresh: boolean = false): void {
-    if (this.sensexStocks().length === 0 && this.activeTab() === 'sensex') {
-      this.isLoading.set(true);
-    }
-    this.indexService.getSensexList(forceRefresh).subscribe({
-      next: (stocks) => {
-        this.sensexStocks.set(stocks);
-        if (this.activeTab() === 'sensex') {
-          this.isLoading.set(false);
-        }
-      },
-      error: (err) => {
-        console.warn('Failed to load BSE SENSEX constituent data:', err);
-        if (this.sensexStocks().length === 0) {
-          this.sensexStocks.set([]);
-        }
-        if (this.activeTab() === 'sensex') {
-          this.isLoading.set(false);
-        }
-      }
-    });
+    this.loadIndexStocks(
+      'sensex',
+      this.sensexStocks,
+      () => this.indexService.getSensexList(forceRefresh),
+      'BSE SENSEX'
+    );
   }
 
   loadBankNiftyStocks(forceRefresh: boolean = false): void {
-    if (this.bankNiftyStocks().length === 0 && this.activeTab() === 'banknifty') {
+    this.loadIndexStocks(
+      'banknifty',
+      this.bankNiftyStocks,
+      () => this.indexService.getBankNiftyList(forceRefresh),
+      'BANK NIFTY'
+    );
+  }
+
+  private loadIndexStocks(
+    tabKey: 'nifty50' | 'sensex' | 'banknifty',
+    targetSignal: ReturnType<typeof signal<Nifty50StockItem[]>>,
+    fetch$: () => ReturnType<StockIndexService['getNifty50List']>,
+    label: string
+  ): void {
+    if (targetSignal().length === 0 && this.activeTab() === tabKey) {
       this.isLoading.set(true);
     }
-    this.indexService.getBankNiftyList(forceRefresh).subscribe({
+    fetch$().subscribe({
       next: (stocks) => {
-        this.bankNiftyStocks.set(stocks);
-        if (this.activeTab() === 'banknifty') {
+        targetSignal.set(stocks);
+        if (this.activeTab() === tabKey) {
           this.isLoading.set(false);
         }
       },
       error: (err) => {
-        console.warn('Failed to load BANK NIFTY constituent data:', err);
-        if (this.bankNiftyStocks().length === 0) {
-          this.bankNiftyStocks.set([]);
+        console.warn(`Failed to load ${label} constituent data:`, err);
+        if (targetSignal().length === 0) {
+          targetSignal.set([]);
         }
-        if (this.activeTab() === 'banknifty') {
+        if (this.activeTab() === tabKey) {
           this.isLoading.set(false);
         }
       }
@@ -1192,10 +1183,10 @@ export class Nifty50LandingComponent implements OnInit, OnDestroy {
     event.stopPropagation();
     const upper = symbol.toUpperCase();
     const stock = this.currentBaseStocks().find(s => s.symbol.toUpperCase() === upper) ||
-                  this.allStocks().find(s => s.symbol.toUpperCase() === upper) ||
-                  this.sensexStocks().find(s => s.symbol.toUpperCase() === upper) ||
-                  this.bankNiftyStocks().find(s => s.symbol.toUpperCase() === upper) ||
-                  this.customStocksMap().get(upper);
+      this.allStocks().find(s => s.symbol.toUpperCase() === upper) ||
+      this.sensexStocks().find(s => s.symbol.toUpperCase() === upper) ||
+      this.bankNiftyStocks().find(s => s.symbol.toUpperCase() === upper) ||
+      this.customStocksMap().get(upper);
     this.watchlistService.toggleWatchlist(symbol, stock ? {
       symbol: stock.symbol,
       companyName: stock.companyName,

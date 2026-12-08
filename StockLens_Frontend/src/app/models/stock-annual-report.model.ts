@@ -5,12 +5,6 @@ export interface AnnualReportItem {
   source?: string;
 }
 
-export interface ManagementVision {
-  ceoMessage?: string;
-  futureGrowthGuidance?: string;
-  strategicPriorities: string[];
-}
-
 export interface SegmentHighlight {
   segment: string;
   growth?: string;
@@ -54,11 +48,9 @@ export interface AnnualReportInsights {
   majorBusinessRisks?: AnnualReportInsightItem[];
 
   // Backward compatibility
-  managementVision?: ManagementVision;
   keyHighlights?: string[];
   keyRisks?: string[];
   segmentPerformance?: SegmentHighlight[];
-  auditorRemarks?: string;
 }
 
 export interface StockAnnualReportsResponse {

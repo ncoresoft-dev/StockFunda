@@ -26,7 +26,7 @@
           </span>
         </div>
         
-        <h1 class="hero-main-title">Sector Intelligence & Capital Flow</h1>
+        <h1>Sector Intelligence & Capital Flow</h1>
         <p class="hero-subtext">
           Track institutional capital rotation across 19 sectors · Tap any sector row in the flow to inspect its heatmap & financials
         </p>
@@ -36,17 +36,17 @@
       <div class="hero-stats-row">
         <div class="hero-stat-pill up" *ngIf="sectorsUpCount() > 0 || sectorsDownCount() > 0" title="Advancing sectors today">
           <span class="stat-bullet green">▲</span>
-          <span class="stat-text"><strong>{{ sectorsUpCount() }}</strong> Sectors Up</span>
+          <span><strong>{{ sectorsUpCount() }}</strong> Sectors Up</span>
         </div>
 
         <div class="hero-stat-pill down" *ngIf="sectorsUpCount() > 0 || sectorsDownCount() > 0" title="Declining sectors today">
           <span class="stat-bullet red">▼</span>
-          <span class="stat-text"><strong>{{ sectorsDownCount() }}</strong> Sectors Down</span>
+          <span><strong>{{ sectorsDownCount() }}</strong> Sectors Down</span>
         </div>
 
         <div class="hero-stat-pill leader-pill" *ngIf="topSector() as ts" (click)="onFlowSectorSelected(ts.sector)" title="Click to inspect today's top gaining sector">
           <span class="leader-trophy">🏆</span>
-          <span class="stat-text">Top: <strong>{{ ts.sector }}</strong> <span class="leader-pct">({{ ts.changePercent >= 0 ? '+' : '' }}{{ ts.changePercent.toFixed(2) }}%)</span></span>
+          <span>Top: <strong>{{ ts.sector }}</strong> <span class="leader-pct">({{ ts.changePercent >= 0 ? '+' : '' }}{{ ts.changePercent.toFixed(2) }}%)</span></span>
         </div>
       </div>
     </header>
@@ -118,7 +118,7 @@
           </div>
 
           <!-- Heatmap Filters & Controls -->
-          <div class="heatmap-controls">
+          <div>
             <div class="filter-btn-group">
               <button 
                 type="button" 
@@ -359,7 +359,7 @@
       <!-- 5. "WHO IS THE BEST?" SECTOR COMPARISON MATRIX -->
       <section class="peer-matrix-section">
         <div class="matrix-header">
-          <div class="matrix-title-wrap">
+          <div>
             <h2 class="section-title">
               <span class="crown-icon">👑</span>
               Who is the Best? — Top Sector Constituents
@@ -371,7 +371,7 @@
 
           <div class="matrix-actions">
             <!-- Search within Top 6 -->
-            <div class="table-search-box">
+            <div>
               <input 
                 type="text" 
                 class="table-search-input" 
@@ -436,19 +436,19 @@
           <table class="peer-table">
             <thead>
               <tr>
-                <th class="col-select" title="Select 2 companies to compare">
+                <th title="Select 2 companies to compare">
                   Select {{ selectedForCompare().length > 0 ? '(' + selectedForCompare().length + '/2)' : '' }}
                 </th>
-                <th class="col-rank">#</th>
-                <th class="col-company" (click)="sortBy('symbol')">Company</th>
-                <th class="col-price" (click)="sortBy('price')">Price</th>
-                <th class="col-chg" (click)="sortBy('changePercent')">1D Change</th>
-                <th class="col-mcap" (click)="sortBy('marketCapCr')">Market Cap</th>
-                <th class="col-pe" (click)="sortBy('peRatio')">P/E</th>
-                <th class="col-pb" (click)="sortBy('pbRatio')">P/B</th>
-                <th class="col-roe" (click)="sortBy('roe')">ROE %</th>
-                <th class="col-roce" (click)="sortBy('roce')">ROCE %</th>
-                <th class="col-score" (click)="sortBy('score')">Score</th>
+                <th>#</th>
+                <th (click)="sortBy('symbol')">Company</th>
+                <th (click)="sortBy('price')">Price</th>
+                <th (click)="sortBy('changePercent')">1D Change</th>
+                <th (click)="sortBy('marketCapCr')">Market Cap</th>
+                <th (click)="sortBy('peRatio')">P/E</th>
+                <th (click)="sortBy('pbRatio')">P/B</th>
+                <th (click)="sortBy('roe')">ROE %</th>
+                <th (click)="sortBy('roce')">ROCE %</th>
+                <th (click)="sortBy('score')">Score</th>
                 <th class="col-action">Action</th>
               </tr>
             </thead>
@@ -456,7 +456,7 @@
               @for (st of sortedStocks(); track st.symbol; let idx = $index) {
                 <tr [class.row-highlight]="isStockSelected(st.symbol)">
                   <!-- Checkbox -->
-                  <td class="col-select">
+                  <td>
                     <input 
                       type="checkbox" 
                       class="custom-chk"
@@ -465,10 +465,10 @@
                   </td>
 
                   <!-- Rank -->
-                  <td class="col-rank">{{ idx + 1 }}</td>
+                  <td>{{ idx + 1 }}</td>
 
                   <!-- Company & Badges -->
-                  <td class="col-company" (click)="navigateToStock(st.symbol)">
+                  <td (click)="navigateToStock(st.symbol)">
                     <div class="comp-cell">
                       @if (st.logoUrl) {
                         <img [src]="st.logoUrl" [alt]="st.symbol" class="comp-mini-logo" (error)="$any($event.target).style.display='none'">
@@ -496,36 +496,36 @@
                   </td>
 
                   <!-- Price -->
-                  <td class="col-price">₹{{ st.price ? st.price.toFixed(2) : '—' }}</td>
+                  <td>₹{{ st.price ? st.price.toFixed(2) : '—' }}</td>
 
                   <!-- 1D Change -->
-                  <td class="col-chg">
+                  <td>
                     <span class="tag-chg" [class.pos]="st.changePercent > 0" [class.neg]="st.changePercent < 0">
                       {{ st.changePercent > 0 ? '+' : '' }}{{ st.changePercent.toFixed(2) }}%
                     </span>
                   </td>
 
                   <!-- Market Cap -->
-                  <td class="col-mcap font-mono">{{ formatCr(st.marketCapCr) }}</td>
+                  <td class="font-mono">{{ formatCr(st.marketCapCr) }}</td>
 
                   <!-- P/E -->
-                  <td class="col-pe font-mono">{{ formatRatio(st.peRatio) }}</td>
+                  <td class="font-mono">{{ formatRatio(st.peRatio) }}</td>
 
                   <!-- P/B -->
-                  <td class="col-pb font-mono">{{ formatRatio(st.pbRatio) }}</td>
+                  <td class="font-mono">{{ formatRatio(st.pbRatio) }}</td>
 
                   <!-- ROE -->
-                  <td class="col-roe font-mono" [class.text-up]="(st.roe || 0) > 15">
+                  <td class="font-mono" [class.text-up]="(st.roe || 0) > 15">
                     {{ formatPercent(st.roe) }}
                   </td>
 
                   <!-- ROCE -->
-                  <td class="col-roce font-mono" [class.text-up]="(st.roce || 0) > 15">
+                  <td class="font-mono" [class.text-up]="(st.roce || 0) > 15">
                     {{ formatPercent(st.roce) }}
                   </td>
 
                   <!-- Score -->
-                  <td class="col-score">
+                  <td>
                     <div class="score-progress-wrap" [title]="'Quality Score: ' + st.score.toFixed(1)">
                       <div class="score-bar">
                         <div class="score-fill" [style.width.%]="st.score"></div>
@@ -536,7 +536,7 @@
 
                   <!-- Action -->
                   <td class="col-action">
-                    <div class="action-btn-row">
+                    <div>
                       <button 
                         type="button" 
                         class="btn-quick-cmp" 

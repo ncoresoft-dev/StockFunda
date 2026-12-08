@@ -488,38 +488,6 @@ namespace StockLens_BusinessLayer.Services
         }
 
         private static string GenerateSvgSparklinePath(List<decimal> prices, int width, int height, int padding)
-        {
-            if (prices == null || prices.Count < 2)
-            {
-                return $"M 10 {height / 2} L {width - 10} {height / 2}";
-            }
-
-            var min = prices.Min();
-            var max = prices.Max();
-            var range = max - min;
-            if (range <= 0) range = 1;
-
-            var usableWidth = width - 2 * padding;
-            var usableHeight = height - 2 * padding;
-
-            var points = new List<(double X, double Y)>();
-            for (int i = 0; i < prices.Count; i++)
-            {
-                var x = padding + ((double)i / (prices.Count - 1)) * usableWidth;
-                var normalized = (double)((prices[i] - min) / range);
-                var y = height - padding - (normalized * usableHeight);
-                points.Add((Math.Round(x, 1), Math.Round(y, 1)));
-            }
-
-            // Build smooth SVG path
-            var sb = new System.Text.StringBuilder();
-            sb.Append($"M {points[0].X} {points[0].Y}");
-            for (int i = 1; i < points.Count; i++)
-            {
-                sb.Append($" L {points[i].X} {points[i].Y}");
-            }
-
-            return sb.ToString();
-        }
+            => Helpers.SvgSparklineHelper.BuildPath(prices, width, height, padding, 10);
     }
 }

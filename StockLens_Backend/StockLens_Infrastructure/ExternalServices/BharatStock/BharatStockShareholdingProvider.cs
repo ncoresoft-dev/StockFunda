@@ -46,71 +46,21 @@ namespace StockLens_Infrastructure.ExternalServices.BharatStock
             var cleanTicker = ticker.Trim().ToUpperInvariant();
             var endpoint = $"v1/stocks/{Uri.EscapeDataString(cleanTicker)}/shareholding";
 
-            using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
-
-            if (!string.IsNullOrWhiteSpace(_settings.ApiKey))
-            {
-                var cleanApiKey = System.Text.RegularExpressions.Regex.Replace(_settings.ApiKey, @"[^\x20-\x7E]", "").Trim();
-                if (!string.IsNullOrWhiteSpace(cleanApiKey))
-                {
-                    request.Headers.TryAddWithoutValidation("X-API-Key", cleanApiKey);
-                }
-            }
-
             _logger.LogInformation("Requesting shareholding data from BharatStock for ticker: {Ticker} via {Endpoint}", cleanTicker, endpoint);
+            var json = await BharatStockHttpHelper.SendAndReadJsonAsync(
+                _httpClient,
+                endpoint,
+                _settings.ApiKey,
+                "BharatStock API",
+                cleanTicker,
+                _logger,
+                cancellationToken,
+                throwOnNotFound: true,
+                notFoundMessage: $"Shareholding data is not available for ticker '{cleanTicker}'.");
 
-            HttpResponseMessage response;
-            try
-            {
-                response = await _httpClient.SendAsync(request, cancellationToken);
-            }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-            {
-                _logger.LogError("Timeout occurred while contacting BharatStock API for ticker {Ticker}", cleanTicker);
-                throw new ProviderApiException($"BharatStock API request timed out for ticker '{cleanTicker}'.");
-            }
-            catch (HttpRequestException ex)
-            {
-                _logger.LogError(ex, "HTTP network failure contacting BharatStock API for ticker {Ticker}", cleanTicker);
-                throw new ProviderApiException($"Network error connecting to BharatStock API: {ex.Message}", innerException: ex);
-            }
-
-            using (response)
-            {
-                if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden)
-                {
-                    var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
-                    _logger.LogError("BharatStock API returned {StatusCode} Unauthorized for ticker {Ticker}. Response: {ErrorBody}", (int)response.StatusCode, cleanTicker, errorBody);
-                    throw new ProviderApiException($"BharatStock API returned 401 Unauthorized: {errorBody}", (int)response.StatusCode);
-                }
-
-                if (response.StatusCode == HttpStatusCode.NotFound)
-                {
-                    _logger.LogWarning("BharatStock returned 404 Not Found for ticker: {Ticker}", cleanTicker);
-                    throw new ProviderNotFoundException(cleanTicker, $"Shareholding data is not available for ticker '{cleanTicker}'.");
-                }
-
-                if (response.StatusCode == (HttpStatusCode)429) // Too Many Requests
-                {
-                    var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
-                    _logger.LogWarning("BharatStock API rate limit exceeded (HTTP 429) for ticker {Ticker}. Response: {ErrorBody}.", cleanTicker, errorBody);
-                    var retryAfter = response.Headers.RetryAfter?.Delta;
-                    throw new ProviderRateLimitException($"Rate limit exceeded for BharatStock API. {errorBody}", retryAfter);
-                }
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    var statusCode = (int)response.StatusCode;
-                    var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
-                    _logger.LogError("BharatStock API returned error status {StatusCode} for ticker {Ticker}. Response: {ErrorBody}", statusCode, cleanTicker, errorBody);
-                    throw new ProviderApiException($"BharatStock API returned status code {statusCode}: {errorBody}", statusCode);
-                }
-
-                var json = await response.Content.ReadAsStringAsync(cancellationToken);
-                Console.WriteLine("Raw JSON:");
-                Console.WriteLine(json);
-                return ParseShareholdingResponse(json, cleanTicker);
-            }
+            Console.WriteLine("Raw JSON:");
+            Console.WriteLine(json);
+            return ParseShareholdingResponse(json!, cleanTicker);
         }
 
         public static IReadOnlyList<BharatStockShareholdingRecord> ParseShareholdingResponse(string json, string ticker)

@@ -694,65 +694,6 @@
 .stk-chg.red { color: #dc2626; }
 
 /* Promo & Info Cards */
-.promo-card {
-  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
-  border: 1px solid #bfdbfe;
-}
-
-.promo-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-}
-
-.promo-badge {
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: #1d4ed8;
-  background: #dbeafe;
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
-}
-
-.pulse-green-dot {
-  width: 8px;
-  height: 8px;
-  background: #16a34a;
-  border-radius: 50%;
-}
-
-.promo-title {
-  margin: 0 0 0.4rem 0;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.promo-desc {
-  margin: 0 0 0.85rem 0;
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: #475569;
-}
-
-.promo-action-btn {
-  background: #2563eb;
-  color: #ffffff;
-  border: none;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.4rem 0.8rem;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.promo-action-btn:hover {
-  background: #1d4ed8;
-}
-
 .info-card {
   background: #fefce8;
   border: 1px solid #fef08a;
@@ -861,6 +802,12 @@
   gap: 1.5rem;
 }
 
+@media (max-width: 1024px) {
+  .feed-skeleton-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 .skeleton-stream {
   display: flex;
   flex-direction: column;
@@ -945,16 +892,6 @@
 .show-more-feed-btn:hover .chevron-down-sm {
   transform: translateY(2px);
   color: #1d4ed8;
-}
-
-.period-hint-tag {
-  font-size: 0.72rem;
-  font-weight: 600;
-  background: #eff6ff;
-  color: #2563eb;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  border: 1px solid #bfdbfe;
 }
 
 .btn-spinner-sm {

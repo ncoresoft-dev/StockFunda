@@ -94,6 +94,7 @@
   top: calc(100% + 10px);
   right: 0;
   width: 360px;
+  max-width: calc(100vw - 24px);
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 14px;
@@ -104,6 +105,17 @@
   overflow: hidden;
   animation: dropIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   color: #0f172a;
+}
+
+@media (max-width: 480px) {
+  .bell-dropdown-card {
+    position: fixed;
+    top: 56px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-width: none;
+  }
 }
 
 .dropdown-header {

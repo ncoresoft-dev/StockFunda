@@ -1,0 +1,122 @@
+<div class="transcripts-page-container" [class.embedded]="embedded">
+  @if (!embedded) {
+    <app-header
+      [showSearch]="false"
+      [showWatchlist]="false"
+      [showBackButton]="true"
+      backButtonText="Back to NIFTY 50"
+      backButtonUrl="/nifty50"
+      pageTag="Transcripts Calls">
+    </app-header>
+  }
+
+  <main class="transcripts-main">
+    <!-- Top Filter & Sync Bar -->
+    <section class="transcripts-toolbar">
+      <div class="company-filter-pills" role="tablist" aria-label="Filter by company">
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active]="selectedSymbol() === 'ALL'"
+          (click)="selectCompanyFilter('ALL')">
+          <span>All</span>
+          <span class="pill-count">{{ allTranscripts().length }}</span>
+        </button>
+
+        @for (company of trackedCompanies; track company.symbol) {
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="selectedSymbol() === company.symbol"
+            (click)="selectCompanyFilter(company.symbol)">
+            <span>{{ company.label }}</span>
+            <span class="pill-count">{{ getCompanyCount(company.symbol) }}</span>
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="sync-btn"
+        [disabled]="isSyncing()"
+        (click)="syncAllCompanies()"
+        title="Sync latest transcripts from NSE for all 7 companies">
+        <svg class="sync-icon" [class.spinning]="isSyncing()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+          <path d="M16 16h5v5"></path>
+        </svg>
+        <span>{{ isSyncing() ? 'Syncing...' : 'Sync NSE' }}</span>
+      </button>
+    </section>
+
+    @if (syncBanner()) {
+      <div class="status-banner info">{{ syncBanner() }}</div>
+    }
+
+    @if (errorMessage()) {
+      <div class="status-banner error">{{ errorMessage() }}</div>
+    }
+
+    <!-- Feed Content -->
+    @if (isLoading()) {
+      <div class="feed-loading">
+        @for (n of [1, 2, 3, 4]; track n) {
+          <div class="skeleton-card">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line medium"></div>
+            <div class="skeleton-line long"></div>
+          </div>
+        }
+      </div>
+    } @else if (groupedTranscripts().length === 0) {
+      <div class="empty-state">
+        <p class="empty-title">No transcripts found in the database yet.</p>
+        <p class="empty-subtitle">
+          Click <strong>Sync NSE</strong> above to fetch earnings call transcripts for HDFC, Wipro, Morepen, ITC, Reliance, L&amp;T, and TataMotors.
+        </p>
+      </div>
+    } @else {
+      <div class="transcripts-feed">
+        @for (group of groupedTranscripts(); track group.dateKey) {
+          <section class="date-group">
+            <h2 class="date-group-header">{{ group.dateHeader }}</h2>
+
+            <div class="cards-stack">
+              @for (item of group.items; track item.seqId || item.id) {
+                <article class="transcript-card">
+                  <div class="card-company-row">
+                    <a
+                      class="company-link"
+                      [routerLink]="['/stock', item.symbol]"
+                      [title]="'Open ' + getDisplayCompanyName(item) + ' dashboard'">
+                      <span class="company-name">{{ getDisplayCompanyName(item) }}</span>
+                      <svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                      </svg>
+                    </a>
+                  </div>
+
+                  <a
+                    class="transcript-title-link"
+                    [href]="item.pdfUrl"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    {{ getHeadline(item) }}
+                  </a>
+
+                  @if (item.details) {
+                    <p class="transcript-details">{{ item.details }}</p>
+                  }
+                </article>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    }
+  </main>
+</div>

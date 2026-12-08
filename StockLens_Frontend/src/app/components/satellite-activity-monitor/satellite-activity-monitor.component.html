@@ -1,8 +1,7 @@
 <div class="satellite-page-container">
   <!-- Top Cockpit Navigation Bar -->
   <app-header class="is-sticky" pageTag="Satellite Monitor" tagline="EARTH OBSERVATION & INDUSTRIAL ACTIVITY"
-    [showSearch]="true" [showBackButton]="true"
-    [backButtonText]="'Back to ' + (selectedSite().companySymbol || 'IOC')"
+    [showSearch]="true" [showBackButton]="true" [backButtonText]="'Back to ' + (selectedSite().companySymbol || 'IOC')"
     [backButtonUrl]="'/stock/' + (selectedSite().companySymbol || 'IOC')"
     [isLoading]="isImageLoading() || chartState() === 'loading' || isRefreshing()">
   </app-header>
@@ -25,8 +24,7 @@
       <nav class="facility-tabs-bar" role="tablist" aria-label="Monitored Industrial Facilities">
         @for (site of filteredSites(); track site.id) {
         <button type="button" role="tab" class="facility-tab-btn" [class.active]="selectedSite().id === site.id"
-          [attr.aria-selected]="selectedSite().id === site.id"
-          (click)="onSiteChange(site.id)">
+          [attr.aria-selected]="selectedSite().id === site.id" (click)="onSiteChange(site.id)">
           <span class="facility-tab-symbol">{{ site.companySymbol }}</span>
           <span class="facility-tab-name">{{ site.name }}</span>
           <span class="facility-tab-sector" [class.steel]="(site.sector || '').toLowerCase().includes('steel')">
@@ -59,7 +57,7 @@
           </span>
         </div>
 
-        <div class="site-titles">
+        <div>
           <h1 class="site-title">
             {{ selectedSite().name }}
           </h1>
@@ -67,14 +65,25 @@
             {{ selectedSite().description }}
           </p>
         </div>
+      </div>
 
-        <!-- Meta Info Pills -->
+      <!-- Right: Refresh Button & Meta Info Pills -->
+      <div class="site-header-right">
+        <button type="button" class="btn-refresh" [disabled]="isRefreshing()" (click)="refreshData()"
+          title="Force fresh query from Copernicus APIs">
+          <svg class="refresh-icon" [class.spinning]="isRefreshing()" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+          </svg>
+          <span>{{ isRefreshing() ? 'Refreshing...' : 'Refresh Feed' }}</span>
+        </button>
+
         <div class="site-metadata-row">
           @if (selectedSite().companySymbol) {
           <a [routerLink]="['/stock', selectedSite().companySymbol]" class="meta-pill link-pill"
             title="View Equity Intelligence for {{ selectedSite().companySymbol }}">
             <span class="meta-label">Ticker:</span>
-            <span class="meta-val font-semibold">{{ selectedSite().companySymbol }}</span>
+            <span class="meta-val">{{ selectedSite().companySymbol }}</span>
             <svg class="mini-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
               <polyline points="15 3 21 3 21 9"></polyline>
@@ -95,18 +104,6 @@
             <span class="meta-val">High-Resolution Static Satellite (0.5m Optical)</span>
           </div>
         </div>
-      </div>
-
-      <!-- Right: Refresh Button -->
-      <div class="site-header-right">
-        <button type="button" class="btn-refresh" [disabled]="isRefreshing()" (click)="refreshData()"
-          title="Force fresh query from Copernicus APIs">
-          <svg class="refresh-icon" [class.spinning]="isRefreshing()" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2">
-            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-          </svg>
-          <span>{{ isRefreshing() ? 'Refreshing...' : 'Refresh Feed' }}</span>
-        </button>
       </div>
     </section>
 
@@ -150,7 +147,7 @@
           free requests per month).
         </p>
         <div class="guide-code-box">
-          <div class="code-line">
+          <div>
             <code>dotnet user-secrets set "Mapbox:AccessToken" "&lt;YOUR_MAPBOX_TOKEN&gt;" --project StockLens_API</code>
           </div>
           <div class="code-comment"># Or configure "Mapbox:AccessToken" in appsettings.json</div>
@@ -163,24 +160,24 @@
     <!-- Main Content Grid (Map & NO2 Chart load independently so map/detections stay usable) -->
     <!-- Syncing / Error Banner -->
     @if (syncStatus(); as st) {
-      @if (st.state === 'Syncing') {
-      <div class="sync-status-banner syncing" role="status">
-        <span class="sync-spinner"></span>
-        <span>Satellite data syncing ({{ st.monthsDone }}/{{ st.monthsTotal }} months)</span>
-      </div>
-      } @else if (st.lastError) {
-      <div class="sync-status-banner sync-error" role="alert">
-        <span>⚠️ Satellite sync failed: {{ st.lastError }}</span>
-        <button type="button" class="btn-retry-sync" (click)="retrySync()" [disabled]="isRefreshing()">
-          Retry
-        </button>
-      </div>
-      }
+    @if (st.state === 'Syncing') {
+    <div class="sync-status-banner syncing" role="status">
+      <span class="sync-spinner"></span>
+      <span>Satellite data syncing ({{ st.monthsDone }}/{{ st.monthsTotal }} months)</span>
+    </div>
+    } @else if (st.lastError) {
+    <div class="sync-status-banner sync-error" role="alert">
+      <span>⚠️ Satellite sync failed: {{ st.lastError }}</span>
+      <button type="button" class="btn-retry-sync" (click)="retrySync()" [disabled]="isRefreshing()">
+        Retry
+      </button>
+    </div>
+    }
     }
 
     <div class="satellite-grid">
       <!-- 1. LEFT CARD: Recent Satellite Image -->
-      <article class="card satellite-image-card">
+      <article class="card">
         <div class="card-header">
           <div class="card-title-stack">
             <div class="card-title-group">
@@ -194,15 +191,15 @@
               </h2>
               <span class="sensor-badge">{{ satelliteImage()?.sensorType || 'High-Res Aerial (0.5m)' }}</span>
               @if (isOilGasSite()) {
-                @if (detection()) {
-                <span class="chip-btn chip-tank active">
-                  🔵 Tanks ({{ filteredDetectedObjects().length }})
-                </span>
-                } @else if (isDetecting()) {
-                <span class="chip-btn chip-tank active">
-                  🔵 Scanning Tanks...
-                </span>
-                }
+              @if (detection()) {
+              <span class="chip-btn chip-tank active">
+                🔵 Tanks ({{ filteredDetectedObjects().length }})
+              </span>
+              } @else if (isDetecting()) {
+              <span class="chip-btn chip-tank active">
+                🔵 Scanning Tanks...
+              </span>
+              }
               } @else {
               <span class="sector-no-detect-badge">
                 Object detection not available for this sector
@@ -211,13 +208,13 @@
             </div>
 
             @if (isOilGasSite()) {
-              @if (detection()?.summary) {
-              <p class="detection-header-subtitle">{{ detection()?.summary }}</p>
-              } @else if (isDetecting()) {
-              <p class="detection-header-subtitle">
-                Scanning 4×4 zoomed tiles to count oil storage tanks...
-              </p>
-              }
+            @if (detection()?.summary) {
+            <p class="detection-header-subtitle">{{ detection()?.summary }}</p>
+            } @else if (isDetecting()) {
+            <p class="detection-header-subtitle">
+              Scanning 4×4 zoomed tiles to count oil storage tanks...
+            </p>
+            }
             }
           </div>
 
@@ -400,18 +397,20 @@
       </article>
 
       <!-- 2. RIGHT CARD: Satellite NO2 Emission Trend -->
-      <article class="card satellite-chart-card">
+      <article class="card">
         <div class="card-header">
           <div class="card-title-group">
             <h2 class="card-title">
               <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
               </svg>
-              {{ activeSignalTab() === 'furnaceHeat' ? 'Furnace Heat Trend (Experimental)' : 'Satellite NO₂ Emission Trend' }}
+              {{ activeSignalTab() === 'furnaceHeat' ? 'Furnace Heat Trend (Experimental)' : 'Satellite NO₂ Emission
+              Trend' }}
             </h2>
             @if (activeSignalTab() === 'no2') {
             <span class="sensor-badge purple">
-              {{ no2Series()?.usesBackgroundSubtraction ? 'Background-corrected (1 control box)' : 'Site NO₂' }} · 24M Overlay
+              {{ no2Series()?.usesBackgroundSubtraction ? 'Background-corrected (1 control box)' : 'Site NO₂' }} · 24M
+              Overlay
             </span>
             } @else {
             <span class="sensor-badge purple"
@@ -432,12 +431,20 @@
                     aria-label="Close">✕</button>
                 </div>
                 <ul class="methodology-list">
-                  <li><strong>24-month comparison window:</strong> Compares the latest 12 complete months against the same calendar months one year earlier (last 24 complete months total).</li>
-                  <li><strong>Background correction:</strong> Subtracts NO₂ over one nearby background control box from the plant area reading (daily Sentinel-5P observations with qa_value &gt; 0.75; minimum {{ no2Series()?.minValidDaysPerMonth ?? 8 }} valid days/month).</li>
+                  <li><strong>24-month comparison window:</strong> Compares the latest 12 complete months against the
+                    same calendar months one year earlier (last 24 complete months total).</li>
+                  <li><strong>Background correction:</strong> Subtracts NO₂ over one nearby background control box from
+                    the plant area reading (daily Sentinel-5P observations with qa_value &gt; 0.75; minimum {{
+                    no2Series()?.minValidDaysPerMonth ?? 8 }} valid days/month).</li>
                   @if (hasFurnaceHeat()) {
-                  <li><strong>Furnace heat (experimental):</strong> Uses Sentinel-2 SWIR band B12 (20 m pixels) comparing a tight plant box against a nearby rural background box, with SCL cloud/shadow/water masking and a one-year reference. Limits: monsoon clouds, dry bare soil in spring, and small furnaces below 20 m pixel scale.</li>
+                  <li><strong>Furnace heat (experimental):</strong> Uses Sentinel-2 SWIR band B12 (20 m pixels)
+                    comparing a tight plant box against a nearby rural background box, with SCL cloud/shadow/water
+                    masking and a one-year reference. Limits: monsoon clouds, dry bare soil in spring, and small
+                    furnaces below 20 m pixel scale.</li>
                   }
-                  <li><strong>Known limits:</strong> Monsoon cloud cover leaves gaps; comparison relies on a single prior-year reference; windblown plumes can elevate the control box (months above its 90th percentile are marked unreliable).</li>
+                  <li><strong>Known limits:</strong> Monsoon cloud cover leaves gaps; comparison relies on a single
+                    prior-year reference; windblown plumes can elevate the control box (months above its 90th percentile
+                    are marked unreliable).</li>
                 </ul>
               </div>
               }
@@ -445,12 +452,35 @@
           </div>
         </div>
 
+        @if (isOilGasSite()) {
+        @if (detection(); as det) {
+        <div class="tank-highlight-card">
+          <div class="tank-highlight-left">
+            <div class="tank-highlight-count-badge">
+              <span class="tank-highlight-num">{{ det.totalTanks }}</span>
+            </div>
+            <div class="tank-highlight-text">
+              <div class="tank-highlight-title">Oil Storage Tanks Detected</div>
+            </div>
+          </div>
+        </div>
+        } @else if (isDetecting()) {
+        <div class="tank-highlight-card is-scanning">
+          <div class="tank-highlight-left">
+            <span class="sync-spinner"></span>
+            <div class="tank-highlight-text">
+              <div class="tank-highlight-title">Scanning Oil Storage Tanks...</div>
+              <div class="tank-highlight-sub">Analyzing 4×4 zoomed satellite tiles</div>
+            </div>
+          </div>
+        </div>
+        }
+        }
+
         @if (hasFurnaceHeat()) {
         <div class="signal-toggle-bar" role="tablist" aria-label="Signal View Toggle">
-          <button type="button" role="tab" class="signal-toggle-btn"
-            [class.active]="activeSignalTab() === 'no2'"
-            [attr.aria-selected]="activeSignalTab() === 'no2'"
-            (click)="selectSignalTab('no2')">
+          <button type="button" role="tab" class="signal-toggle-btn" [class.active]="activeSignalTab() === 'no2'"
+            [attr.aria-selected]="activeSignalTab() === 'no2'" (click)="selectSignalTab('no2')">
             <span>NO₂</span>
           </button>
           <button type="button" role="tab" class="signal-toggle-btn"
@@ -486,7 +516,8 @@
             <div class="skeleton-text-overlay">
               <div class="skeleton-spinner"></div>
               <p class="chart-loading-message">
-                Fetching satellite data for {{ selectedSite().name }}. First time for a new company can take a few minutes.
+                Fetching satellite data for {{ selectedSite().name }}. First time for a new company can take a few
+                minutes.
               </p>
               <span class="chart-elapsed-counter">{{ chartElapsedSeconds() }}s</span>
             </div>
@@ -525,7 +556,8 @@
         <div class="chart-footnote">
           <span class="info-icon">ℹ️</span>
           <span>
-            <strong>How to read:</strong> Each month is compared with the same month a year earlier. Grey hollow dots = reading not reliable. Satellite proxy, not actual production.
+            <strong>How to read:</strong> Each month is compared with the same month a year earlier. Grey hollow dots =
+            reading not reliable. Satellite proxy, not actual production.
           </span>
         </div>
         } @else {
@@ -589,12 +621,251 @@
         <div class="chart-footnote">
           <span class="info-icon">ℹ️</span>
           <span>
-            <strong>How to read:</strong> Counts very bright SWIR pixels inside the plant area. It shows whether furnaces are active, not how much was produced. Each month is compared with the same month a year earlier. Satellite proxy, not actual production.
+            <strong>How to read:</strong> Counts very bright SWIR pixels inside the plant area. It shows whether
+            furnaces are active, not how much was produced. Each month is compared with the same month a year earlier.
+            Satellite proxy, not actual production.
           </span>
         </div>
         }
       </article>
     </div>
+
+    <!-- PORT MARITIME TRAFFIC SECTION (Adani Mundra Port & SEZ — ShipFinder AIS) -->
+    @if (isPortSite()) {
+    <section class="card port-traffic-card">
+      <div class="table-card-header port-traffic-header">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1">
+              </path>
+              <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"></path>
+              <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"></path>
+              <path d="M12 10v4"></path>
+              <path d="M12 2v3"></path>
+            </svg>
+            {{ selectedSite().name }} — Live Maritime &amp; Vessel Traffic
+          </h2>
+          @if (portTraffic()?.portCode) {
+          <span class="sensor-badge port-code-badge">
+            Port Code: {{ portTraffic()!.portCode }}
+          </span>
+          }
+          <span class="sensor-badge">ShipFinder AIS</span>
+        </div>
+
+        <div class="port-header-actions">
+          <button type="button" class="btn-port-refresh" [disabled]="portTrafficState() === 'loading'"
+            (click)="retryPortTraffic()" title="Refresh live vessel data from ShipFinder">
+            {{ portTrafficState() === 'loading' ? 'Refreshing...' : '↻ Refresh Vessels' }}
+          </button>
+        </div>
+      </div>
+
+      @if (portTrafficState() === 'loading') {
+      <div class="port-loading-box">
+        <div class="skeleton-spinner"></div>
+        <span>Querying ShipFinder AIS for inbound, berthed, anchored &amp; passing vessels near {{ selectedSite().name
+          }}...</span>
+      </div>
+      } @else if (portTraffic() && !portTraffic()!.isConfigured) {
+      <div class="port-config-notice">
+        <div class="port-notice-title">🔑 ShipFinder API Key Required</div>
+        <p class="port-notice-text">
+          {{ portTraffic()!.errorMessage }}
+        </p>
+        <p class="port-notice-sub">
+          Add your key under <code>ShipFinder.ApiKey</code> in <code>appsettings.json</code> (or set environment
+          variable <code>SHIPFINDER_API_KEY</code>) to view live vessels heading to and passing Mundra Port.
+        </p>
+      </div>
+      } @else if (portTrafficState() === 'error') {
+      <div class="port-error-box" role="alert">
+        <span>⚠️ {{ portTrafficError() || 'Unable to load vessel traffic from ShipFinder.' }}</span>
+        <button type="button" class="btn-retry-sync" (click)="retryPortTraffic()">Retry</button>
+      </div>
+      } @else if (portTraffic(); as traffic) {
+      <!-- Summary KPI Strip -->
+      <div class="port-kpi-strip">
+        <button type="button" class="port-kpi-card" [class.active]="activePortTab() === 'inbound'"
+          (click)="setActivePortTab('inbound')">
+          <span class="port-kpi-label">Going to Port (Inbound)</span>
+          <span class="port-kpi-value">{{ traffic.totalInbound }}</span>
+          <span class="port-kpi-sub">Expected Arrivals</span>
+        </button>
+
+        <button type="button" class="port-kpi-card" [class.active]="activePortTab() === 'passing'"
+          (click)="setActivePortTab('passing')">
+          <span class="port-kpi-label">Passing This Location</span>
+          <span class="port-kpi-value">{{ traffic.totalPassing }}</span>
+          <span class="port-kpi-sub">Gulf of Kutch Zone</span>
+        </button>
+
+        <button type="button" class="port-kpi-card" [class.active]="activePortTab() === 'berthed'"
+          (click)="setActivePortTab('berthed')">
+          <span class="port-kpi-label">Currently Berthed</span>
+          <span class="port-kpi-value">{{ traffic.totalBerthed }}</span>
+          <span class="port-kpi-sub">Docked at Terminal</span>
+        </button>
+
+        <button type="button" class="port-kpi-card" [class.active]="activePortTab() === 'anchored'"
+          (click)="setActivePortTab('anchored')">
+          <span class="port-kpi-label">At Anchorage</span>
+          <span class="port-kpi-value">{{ traffic.totalAnchored }}</span>
+          <span class="port-kpi-sub">Waiting Outside Port</span>
+        </button>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="port-toolbar">
+        <div class="filter-pills">
+          <button type="button" class="filter-pill" [class.active]="activePortTab() === 'inbound'"
+            (click)="setActivePortTab('inbound')">
+            Inbound ({{ traffic.totalInbound }})
+          </button>
+          <button type="button" class="filter-pill" [class.active]="activePortTab() === 'passing'"
+            (click)="setActivePortTab('passing')">
+            Passing Zone ({{ traffic.totalPassing }})
+          </button>
+          <button type="button" class="filter-pill" [class.active]="activePortTab() === 'berthed'"
+            (click)="setActivePortTab('berthed')">
+            Berthed ({{ traffic.totalBerthed }})
+          </button>
+          <button type="button" class="filter-pill" [class.active]="activePortTab() === 'anchored'"
+            (click)="setActivePortTab('anchored')">
+            Anchored ({{ traffic.totalAnchored }})
+          </button>
+        </div>
+
+        <input type="search" class="port-search-input" placeholder="Filter by ship name, MMSI, IMO, type..."
+          [ngModel]="portVesselSearch()" (ngModelChange)="portVesselSearch.set($event)" />
+      </div>
+
+      <!-- Vessels Table -->
+      <div class="table-responsive-box">
+        <table class="satellite-data-table port-vessels-table">
+          <thead>
+            <tr>
+              <th>Vessel</th>
+              <th>Type / Flag</th>
+              <th>Status</th>
+              <th>Speed / Course</th>
+              <th>Destination / Berth</th>
+              <th>ETA / Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (filteredPortVessels().length > 0) {
+            @for (v of filteredPortVessels(); track (v.mmsi || v.imo || v.shipName) + '-' + $index) {
+            <tr>
+              <td>
+                <div class="vessel-name-primary">{{ v.shipName || 'Unknown Vessel' }}</div>
+                <div class="vessel-ids-meta font-mono">
+                  @if (v.mmsi) { <span>MMSI: {{ v.mmsi }}</span> }
+                  @if (v.imo) { <span>· IMO: {{ v.imo }}</span> }
+                </div>
+              </td>
+              <td>
+                <div>{{ v.shipType || '—' }}</div>
+                @if (v.flag) {
+                <div class="vessel-ids-meta">{{ v.flag }}</div>
+                }
+              </td>
+              <td>
+                <span class="vessel-status-pill" [class]="'status-' + activePortTab()">
+                  {{ v.status || activePortTab() }}
+                </span>
+              </td>
+              <td class="font-mono">
+                @if (v.speedKnots !== null && v.speedKnots !== undefined) {
+                <span>{{ v.speedKnots | number:'1.1-1' }} kn</span>
+                } @else {
+                <span>—</span>
+                }
+                @if (v.course !== null && v.course !== undefined) {
+                <div class="vessel-ids-meta">{{ v.course }}°</div>
+                }
+              </td>
+              <td>
+                <div>{{ v.berthName || v.destination || '—' }}</div>
+                @if (v.latitude !== null && v.latitude !== undefined && v.longitude !== null && v.longitude !==
+                undefined) {
+                <div class="vessel-ids-meta font-mono">{{ v.latitude | number:'1.3-3' }}, {{ v.longitude |
+                  number:'1.3-3' }}</div>
+                }
+              </td>
+              <td>
+                <div>{{ v.eta || v.arrivalTime || '—' }}</div>
+                @if (v.lastUpdatedUtc) {
+                <div class="vessel-ids-meta">{{ v.lastUpdatedUtc }}</div>
+                }
+              </td>
+            </tr>
+            }
+            } @else {
+            <tr>
+              <td colspan="6" class="table-empty-message">
+                No vessels found in this category{{ portVesselSearch() ? ' matching "' + portVesselSearch() + '"' : ''
+                }}.
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Day-Wise Port Summary (Arrivals, Departures & Unique Ships) -->
+      @if (traffic.dailySummaries && traffic.dailySummaries.length > 0) {
+      <div class="port-daily-summary-section">
+        <div class="port-daily-header">
+          <h3 class="port-daily-title">📅 Day-Wise Port Traffic Summary (IST)</h3>
+          <span class="port-daily-sub">
+            Tracked from 15-min AIS snapshots · Arrived &amp; Left reflect ships entering/leaving berth or anchorage
+            between snapshots
+          </span>
+        </div>
+
+        <div class="table-responsive-box">
+          <table class="satellite-data-table port-daily-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Unique Ships</th>
+                <th>Coming / Arrived</th>
+                <th>Left Port</th>
+                <th>Berthed</th>
+                <th>Anchored</th>
+                <th>Inbound</th>
+                <th>Passing</th>
+                <th>Snapshots</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (day of traffic.dailySummaries; track day.date) {
+              <tr>
+                <td>
+                  <div class="vessel-name-primary">{{ day.dateLabel }}</div>
+                  <div class="vessel-ids-meta font-mono">{{ day.date }}</div>
+                </td>
+                <td class="font-mono"><strong>{{ day.totalUniqueShips }}</strong></td>
+                <td class="font-mono"><span class="daily-badge arrived">+{{ day.arrivedCount }}</span></td>
+                <td class="font-mono"><span class="daily-badge departed">-{{ day.departedCount }}</span></td>
+                <td class="font-mono">{{ day.uniqueBerthed }}</td>
+                <td class="font-mono">{{ day.uniqueAnchored }}</td>
+                <td class="font-mono">{{ day.uniqueInbound }}</td>
+                <td class="font-mono">{{ day.uniquePassing }}</td>
+                <td class="font-mono vessel-ids-meta">{{ day.snapshotsCount }}</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      }
+      }
+    </section>
+    }
 
     <!-- vs Revenue tab hidden for now -->
 
@@ -641,7 +912,7 @@
             @if (filteredPoints().length > 0) {
             @for (pt of filteredPoints(); track pt.month) {
             <tr [class.empty-row]="!pt.hasValidData">
-              <td class="col-month font-semibold">
+              <td class="col-month">
                 <span class="month-primary">{{ pt.monthLabel }}</span>
                 <span class="month-secondary font-mono">{{ pt.month }}</span>
               </td>
@@ -650,39 +921,44 @@
                 @if (pt.hasValidData && pt.siteSignalMicromol !== null && pt.siteSignalMicromol !== undefined) {
                 <span class="micromol-val">{{ formatMicromol(pt.siteSignalMicromol) }}</span>
                 <span class="unit-tag">{{ pt.validDaysCount }}d valid</span>
-                  @if (pt.isUnreliable) {
-                  <span class="na-pill" [title]="pt.unreliableReason || 'Reading not reliable'">Reading not reliable</span>
+                @if (pt.isUnreliable) {
+                <span class="na-pill" [title]="pt.unreliableReason || 'Reading not reliable'">Reading not
+                  reliable</span>
+                }
+                @if (pt.meanNo2Micromol !== null && pt.meanNo2Micromol !== undefined) {
+                <div class="raw-micromol-meta">
+                  Site: {{ formatMicromol(pt.meanNo2Micromol) }} µmol/m²
+                  @if (pt.controlNo2Micromol !== null && pt.controlNo2Micromol !== undefined) {
+                  <span>· Control: {{ formatMicromol(pt.controlNo2Micromol) }} µmol/m²</span>
                   }
-                  @if (pt.meanNo2Micromol !== null && pt.meanNo2Micromol !== undefined) {
-                  <div class="raw-micromol-meta">
-                    Site: {{ formatMicromol(pt.meanNo2Micromol) }} µmol/m²
-                    @if (pt.controlNo2Micromol !== null && pt.controlNo2Micromol !== undefined) {
-                    <span>· Control: {{ formatMicromol(pt.controlNo2Micromol) }} µmol/m²</span>
-                    }
-                  </div>
-                  }
+                </div>
+                }
                 } @else {
-                <span class="na-pill">☁️ No data (clouds) ({{ pt.validDaysCount }}/{{ no2Series()?.minValidDaysPerMonth ?? 8 }}d)</span>
+                <span class="na-pill">☁️ No data (clouds) ({{ pt.validDaysCount }}/{{ no2Series()?.minValidDaysPerMonth
+                  ?? 8 }}d)</span>
                 }
               </td>
 
               <td class="col-scaled">
-                @if (pt.lastYearHasValidData && pt.lastYearSiteSignalMicromol !== null && pt.lastYearSiteSignalMicromol !== undefined) {
+                @if (pt.lastYearHasValidData && pt.lastYearSiteSignalMicromol !== null && pt.lastYearSiteSignalMicromol
+                !== undefined) {
                 <span class="micromol-val">{{ formatMicromol(pt.lastYearSiteSignalMicromol) }}</span>
                 <span class="unit-tag">{{ pt.lastYearValidDaysCount }}d valid</span>
-                  @if (pt.lastYearIsUnreliable) {
-                  <span class="na-pill" [title]="pt.lastYearUnreliableReason || 'Reading not reliable'">Reading not reliable</span>
+                @if (pt.lastYearIsUnreliable) {
+                <span class="na-pill" [title]="pt.lastYearUnreliableReason || 'Reading not reliable'">Reading not
+                  reliable</span>
+                }
+                @if (pt.lastYearMeanNo2Micromol !== null && pt.lastYearMeanNo2Micromol !== undefined) {
+                <div class="raw-micromol-meta">
+                  Site: {{ formatMicromol(pt.lastYearMeanNo2Micromol) }} µmol/m²
+                  @if (pt.lastYearControlNo2Micromol !== null && pt.lastYearControlNo2Micromol !== undefined) {
+                  <span>· Control: {{ formatMicromol(pt.lastYearControlNo2Micromol) }} µmol/m²</span>
                   }
-                  @if (pt.lastYearMeanNo2Micromol !== null && pt.lastYearMeanNo2Micromol !== undefined) {
-                  <div class="raw-micromol-meta">
-                    Site: {{ formatMicromol(pt.lastYearMeanNo2Micromol) }} µmol/m²
-                    @if (pt.lastYearControlNo2Micromol !== null && pt.lastYearControlNo2Micromol !== undefined) {
-                    <span>· Control: {{ formatMicromol(pt.lastYearControlNo2Micromol) }} µmol/m²</span>
-                    }
-                  </div>
-                  }
+                </div>
+                }
                 } @else {
-                <span class="na-pill">☁️ No data (clouds) ({{ pt.lastYearValidDaysCount }}/{{ no2Series()?.minValidDaysPerMonth ?? 8 }}d)</span>
+                <span class="na-pill">☁️ No data (clouds) ({{ pt.lastYearValidDaysCount }}/{{
+                  no2Series()?.minValidDaysPerMonth ?? 8 }}d)</span>
                 }
               </td>
 
@@ -736,7 +1012,7 @@
           <tbody>
             @for (pt of filteredHeatPoints(); track pt.month) {
             <tr [class.empty-row]="!pt.hasValidData">
-              <td class="col-month font-semibold">
+              <td class="col-month">
                 <span class="month-primary">{{ pt.monthLabel }}</span>
                 <span class="month-secondary font-mono">{{ pt.month }}</span>
               </td>
@@ -744,9 +1020,9 @@
                 @if (pt.hotPixelCount !== null && pt.hotPixelCount !== undefined) {
                 <span class="micromol-val">{{ pt.hotPixelCount }}</span>
                 <span class="unit-tag">{{ pt.validPixelPercent ?? 0 }}% valid px</span>
-                  @if (!pt.hasValidData) {
-                  <span class="na-pill">Fewer than 50% valid pixels</span>
-                  }
+                @if (!pt.hasValidData) {
+                <span class="na-pill">Fewer than 50% valid pixels</span>
+                }
                 } @else {
                 <span class="na-pill">☁️ No data (clouds)</span>
                 }

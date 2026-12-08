@@ -304,7 +304,7 @@
       </section>
 
       <!-- 2. Performance Comparison Chart -->
-      <section class="section-card chart-comparison-card">
+      <section class="section-card">
         <div class="card-header-bar">
           <div class="header-left-title">
             <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -389,7 +389,7 @@
               <div class="pillar-card is-interactive" [class.winner-a]="getPillarWinner('health') === 'A'" [class.winner-b]="getPillarWinner('health') === 'B'">
                 <div class="pillar-meta">
                   <span class="pillar-name">1. Overall Health Score</span>
-                  <span class="pillar-edge">
+                  <span>
                     @if (getPillarWinner('health') === 'A') {
                       <span class="winner-tag cyan">🏆 {{ data.stockA.symbol }} (+{{ data.stockA.healthScore - data.stockB.healthScore }} pts)</span>
                     } @else if (getPillarWinner('health') === 'B') {
@@ -423,7 +423,7 @@
                     2. Valuation Appeal
                     <span class="jump-icon">↗</span>
                   </span>
-                  <span class="pillar-edge">
+                  <span>
                     @if (getPillarWinner('valuation') === 'A') {
                       <span class="winner-tag cyan">🏆 {{ data.stockA.symbol }} (Cheaper Multiple)</span>
                     } @else if (getPillarWinner('valuation') === 'B') {
@@ -457,7 +457,7 @@
                     3. Profitability & Margins
                     <span class="jump-icon">↗</span>
                   </span>
-                  <span class="pillar-edge">
+                  <span>
                     @if (getPillarWinner('profitability') === 'A') {
                       <span class="winner-tag cyan">🏆 {{ data.stockA.symbol }} (Higher Returns)</span>
                     } @else if (getPillarWinner('profitability') === 'B') {
@@ -491,7 +491,7 @@
                     4. Quarterly Growth Momentum
                     <span class="jump-icon">↗</span>
                   </span>
-                  <span class="pillar-edge">
+                  <span>
                     @if (getPillarWinner('growth') === 'A') {
                       <span class="winner-tag cyan">🏆 {{ data.stockA.symbol }} (Faster Growth)</span>
                     } @else if (getPillarWinner('growth') === 'B') {
@@ -525,7 +525,7 @@
                     5. Institutional Trust
                     <span class="jump-icon">↗</span>
                   </span>
-                  <span class="pillar-edge">
+                  <span>
                     @if (getPillarWinner('ownership') === 'A') {
                       <span class="winner-tag cyan">🏆 {{ data.stockA.symbol }} (Higher Confidence)</span>
                     } @else if (getPillarWinner('ownership') === 'B') {
@@ -763,7 +763,7 @@
                 </div>
 
                 <div class="pros-cons-chart-split">
-                  <div class="pros-cons-graph-pane">
+                  <div>
                     <highcharts-chart
                       [options]="prosConsChartOptions"
                       [(update)]="chartsUpdateFlag"
@@ -776,11 +776,11 @@
                   <div class="pros-cons-quick-summary">
                     <!-- Stock A Strengths & Cautions -->
                     <div class="stock-highlights-col cyan-border">
-                      <div class="col-head">
+                      <div>
                         <span class="col-badge cyan">{{ data.stockA.symbol }} Profile</span>
                       </div>
-                      <div class="pc-sub-group">
-                        <strong class="text-success mini-head">Key Strengths ({{ data.stockA.pros.length }})</strong>
+                      <div>
+                        <strong class="mini-head">Key Strengths ({{ data.stockA.pros.length }})</strong>
                         <ul class="mini-points-list">
                           @for (pro of data.stockA.pros; track pro) {
                             <li class="point-item pro">✓ {{ pro }}</li>
@@ -791,8 +791,8 @@
                         </ul>
                       </div>
                       @if (data.stockA.cons.length > 0) {
-                        <div class="pc-sub-group" style="margin-top: 0.5rem;">
-                          <strong class="text-warning mini-head">Cautions ({{ data.stockA.cons.length }})</strong>
+                        <div style="margin-top: 0.5rem;">
+                          <strong class="mini-head">Cautions ({{ data.stockA.cons.length }})</strong>
                           <ul class="mini-points-list">
                             @for (con of data.stockA.cons; track con) {
                               <li class="point-item con">⚠️ {{ con }}</li>
@@ -804,11 +804,11 @@
 
                     <!-- Stock B Strengths & Cautions -->
                     <div class="stock-highlights-col rose-border">
-                      <div class="col-head">
+                      <div>
                         <span class="col-badge rose">{{ data.stockB.symbol }} Profile</span>
                       </div>
-                      <div class="pc-sub-group">
-                        <strong class="text-success mini-head">Key Strengths ({{ data.stockB.pros.length }})</strong>
+                      <div>
+                        <strong class="mini-head">Key Strengths ({{ data.stockB.pros.length }})</strong>
                         <ul class="mini-points-list">
                           @for (pro of data.stockB.pros; track pro) {
                             <li class="point-item pro">✓ {{ pro }}</li>
@@ -819,8 +819,8 @@
                         </ul>
                       </div>
                       @if (data.stockB.cons.length > 0) {
-                        <div class="pc-sub-group" style="margin-top: 0.5rem;">
-                          <strong class="text-warning mini-head">Cautions ({{ data.stockB.cons.length }})</strong>
+                        <div style="margin-top: 0.5rem;">
+                          <strong class="mini-head">Cautions ({{ data.stockB.cons.length }})</strong>
                           <ul class="mini-points-list">
                             @for (con of data.stockB.cons; track con) {
                               <li class="point-item con">⚠️ {{ con }}</li>

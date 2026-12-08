@@ -87,7 +87,7 @@
 
   <!-- 6. News Content Display -->
   @if (loadingState() === 'success' && filteredNews().length > 0) {
-  <div class="news-content-layout">
+  <div>
     <!-- Featured Top Story (if available) -->
     @if (featuredArticle(); as hero) {
     <article

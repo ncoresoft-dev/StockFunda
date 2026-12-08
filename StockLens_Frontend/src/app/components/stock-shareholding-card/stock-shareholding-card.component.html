@@ -75,21 +75,21 @@
         <thead>
           <tr>
             <th>Period</th>
-            <th class="th-promoter">Promoter</th>
-            <th class="th-fii">FII</th>
-            <th class="th-dii">DII</th>
-            <th class="th-public">Public</th>
+            <th>Promoter</th>
+            <th>FII</th>
+            <th>DII</th>
+            <th>Public</th>
           </tr>
         </thead>
         <tbody>
           @if (ownershipBreakdown.history.length > 0) {
             @for (row of ownershipBreakdown.history; track row.period) {
               <tr>
-                <td class="td-period">{{ row.period }}</td>
-                <td class="td-promoter">{{ row.promoter }}</td>
-                <td class="td-fii">{{ row.fii }}</td>
-                <td class="td-dii">{{ row.dii }}</td>
-                <td class="td-public">{{ row.public }}</td>
+                <td>{{ row.period }}</td>
+                <td>{{ row.promoter }}</td>
+                <td>{{ row.fii }}</td>
+                <td>{{ row.dii }}</td>
+                <td>{{ row.public }}</td>
               </tr>
             }
           } @else {

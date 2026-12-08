@@ -70,18 +70,7 @@ namespace StockLens_BusinessLayer.Services
                     var lastSynced = dbPeers.First().LastSyncedAt;
                     if ((DateTime.UtcNow - lastSynced).TotalHours < 24)
                     {
-                        var cachedPeers = dbPeers.Select(p => new PeerDto
-                        {
-                            CompanyName = p.CompanyName,
-                            Price = p.Price,
-                            PeRatio = p.PeRatio,
-                            PbRatio = p.PbRatio,
-                            MarketCap = p.MarketCap,
-                            Roe = p.Roe,
-                            Roce = p.Roce,
-                            DividendYield = p.DividendYield,
-                            TotalShares = p.TotalShares
-                        }).ToList();
+                        var cachedPeers = dbPeers.Select(MapToPeerDto).ToList();
 
                         await EnrichPeersWithLogoAndSymbolAsync(cachedPeers, cancellationToken);
                         return cachedPeers;
@@ -213,18 +202,7 @@ namespace StockLens_BusinessLayer.Services
                 var cachedDbPeers = await _stockPeerRepository.GetPeersByStockIdAsync(stockId);
                 if (cachedDbPeers != null && cachedDbPeers.Count > 0)
                 {
-                    var fallbackPeers = cachedDbPeers.Select(p => new PeerDto
-                    {
-                        CompanyName = p.CompanyName,
-                        Price = p.Price,
-                        PeRatio = p.PeRatio,
-                        PbRatio = p.PbRatio,
-                        MarketCap = p.MarketCap,
-                        Roe = p.Roe,
-                        Roce = p.Roce,
-                        DividendYield = p.DividendYield,
-                        TotalShares = p.TotalShares
-                    }).ToList();
+                    var fallbackPeers = cachedDbPeers.Select(MapToPeerDto).ToList();
 
                     await EnrichPeersWithLogoAndSymbolAsync(fallbackPeers, cancellationToken);
                     return fallbackPeers;
@@ -511,5 +489,18 @@ namespace StockLens_BusinessLayer.Services
 
             return s;
         }
+
+        private static PeerDto MapToPeerDto(StockPeer p) => new PeerDto
+        {
+            CompanyName = p.CompanyName,
+            Price = p.Price,
+            PeRatio = p.PeRatio,
+            PbRatio = p.PbRatio,
+            MarketCap = p.MarketCap,
+            Roe = p.Roe,
+            Roce = p.Roce,
+            DividendYield = p.DividendYield,
+            TotalShares = p.TotalShares
+        };
     }
 }

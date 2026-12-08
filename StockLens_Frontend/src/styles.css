@@ -328,3 +328,34 @@ h6 {
 .light-theme .em-val {
   color: #0f172a !important;
 }
+
+/* Top Animated Cyber Reload Progress Bar */
+.top-reload-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #3b82f6, #06b6d4, #38bdf8);
+  background-size: 200% 100%;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.top-reload-bar.active {
+  opacity: 1;
+  animation: reloadBarSlide 1.2s infinite linear;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.8), 0 0 20px rgba(59, 130, 246, 0.5);
+}
+
+@keyframes reloadBarSlide {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}

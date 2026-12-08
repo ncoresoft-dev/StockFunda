@@ -768,6 +768,10 @@ export class HomeDashboardComponent implements OnInit, OnDestroy {
     this.router.navigate(['/nifty50']);
   }
 
+  navigateToWatchlist(): void {
+    this.router.navigate(['/nifty50'], { queryParams: { tab: 'watchlist' } });
+  }
+
   private loadNifty50Data(): void {
     this.isLoadingNiftyMap.set(true);
 

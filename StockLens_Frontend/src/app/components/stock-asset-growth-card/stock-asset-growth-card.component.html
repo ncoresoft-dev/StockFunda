@@ -1,4 +1,4 @@
-<div class="cockpit-card fundamental-card full-width-fundamental" [class.light-theme]="isLightTheme" [class.dark-theme]="!isLightTheme">
+<div class="cockpit-card fundamental-card" [class.light-theme]="isLightTheme" [class.dark-theme]="!isLightTheme">
   <div class="card-top-bar">
     <div class="card-title-group">
       <svg class="card-icon text-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -16,7 +16,7 @@
     <div class="balancesheet-full-grid">
 
       <!-- BALANCE SHEET ESSENTIALS -->
-      <div class="sub-section bs-section-block">
+      <div class="sub-section">
         <span class="sub-section-heading">BALANCE SHEET ESSENTIALS</span>
         <div class="bs-feature-banner">
           <div class="bs-feature-left">
@@ -34,18 +34,18 @@
               <span class="bs-feature-desc">Tangible &amp; Capital Asset Base</span>
             </div>
           </div>
-          <div class="bs-feature-right">
+          <div>
             <span class="bs-feature-val text-cyan">{{ formatCrores(getLatestFixedAssets()) }}</span>
           </div>
         </div>
       </div>
 
       <!-- VALUATION MULTIPLES & 5Y TRENDS -->
-      <div class="sub-section bs-section-block">
+      <div class="sub-section">
         <span class="sub-section-heading">VALUATION MULTIPLES &amp; 5Y TRENDS</span>
         <div class="bs-duo-grid">
           <!-- PEG Ratio -->
-          <div class="quad-box bs-stat-card">
+          <div class="bs-stat-card">
             <div class="quad-label-row">
               <span class="quad-label"><span class="dot dot-indigo"></span>PEG Ratio</span>
               <span class="mini-delta neutral">Valuation</span>
@@ -60,7 +60,7 @@
           </div>
 
           <!-- 5Y Asset Growth -->
-          <div class="quad-box bs-stat-card">
+          <div class="bs-stat-card">
             <div class="quad-label-row">
               <span class="quad-label"><span class="dot dot-emerald"></span>5Y Asset Growth</span>
               @if (balanceSheet?.assetGrowthPercentage; as g) {

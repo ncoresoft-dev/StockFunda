@@ -34,5 +34,6 @@ namespace StockLens_BusinessLayer.Interfaces
 
         Task<SatelliteSiteExportDto> ExportSiteDataAsync(string siteId, CancellationToken cancellationToken = default);
         Task<int> ImportSiteDataAsync(SatelliteSiteExportDto payload, CancellationToken cancellationToken = default);
+        Task<PortMaritimeTrafficDto> GetPortMaritimeTrafficAsync(string? siteId = null, bool refresh = false, CancellationToken cancellationToken = default);
     }
 }

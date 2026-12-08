@@ -7,6 +7,8 @@ export interface IndustrialSite {
   boundingBox: number[];
   plantCoreBoundingBox?: number[] | null;
   controlBoundingBox?: number[] | null;
+  portCode?: string | null;
+  maritimeZoneBoundingBox?: number[] | null;
   secondarySignal?: 'None' | 'FurnaceHeat' | string;
   centerLon?: number | null;
   centerLat?: number | null;
@@ -193,10 +195,56 @@ export interface SatelliteDetectionResponse {
   analyzedAtUtc: string;
 }
 
-export interface SatelliteActivityDashboard {
-  site: IndustrialSite;
-  image?: SatelliteImage;
-  no2Series?: MonthlyNo2Series;
-  detection?: SatelliteDetectionResponse | null;
+export interface PortVessel {
+  mmsi: string;
+  imo: string;
+  shipName: string;
+  shipType: string;
+  flag: string;
+  status: string;
+  destination: string;
+  eta: string;
+  arrivalTime: string;
+  berthName: string;
+  longitude?: number | null;
+  latitude?: number | null;
+  speedKnots?: number | null;
+  course?: number | null;
+  heading?: number | null;
+  draught?: number | null;
+  dwt?: number | null;
+  lastUpdatedUtc: string;
+}
+
+export interface PortMaritimeTraffic {
+  siteId: string;
+  siteName: string;
+  portName: string;
+  portCode: string;
+  isConfigured: boolean;
+  errorMessage?: string | null;
+  totalInbound: number;
+  totalBerthed: number;
+  totalAnchored: number;
+  totalPassing: number;
+  expectedArrivals: PortVessel[];
+  berthedVessels: PortVessel[];
+  anchoredVessels: PortVessel[];
+  passingVessels: PortVessel[];
+  dailySummaries?: PortDailySummary[];
   fetchedAtUtc: string;
+}
+
+export interface PortDailySummary {
+  date: string;
+  dateLabel: string;
+  snapshotsCount: number;
+  totalUniqueShips: number;
+  arrivedCount: number;
+  departedCount: number;
+  uniqueBerthed: number;
+  uniqueAnchored: number;
+  uniqueInbound: number;
+  uniquePassing: number;
+  lastSnapshotUtc?: string | null;
 }

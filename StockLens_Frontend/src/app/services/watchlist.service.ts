@@ -131,13 +131,7 @@ export class WatchlistService {
   }
 
   private saveToStorage(symbols: string[]): void {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(symbols));
-      }
-    } catch (e) {
-      console.warn('Could not write watchlist to localStorage:', e);
-    }
+    this.saveJsonToStorage(WATCHLIST_STORAGE_KEY, symbols, 'watchlist');
   }
 
   private loadMetaFromStorage(): Record<string, WatchlistStockMeta> {
@@ -155,12 +149,16 @@ export class WatchlistService {
   }
 
   private saveMetaToStorage(meta: Record<string, WatchlistStockMeta>): void {
+    this.saveJsonToStorage(WATCHLIST_META_STORAGE_KEY, meta, 'watchlist meta');
+  }
+
+  private saveJsonToStorage(key: string, value: unknown, label: string): void {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
-        localStorage.setItem(WATCHLIST_META_STORAGE_KEY, JSON.stringify(meta));
+        localStorage.setItem(key, JSON.stringify(value));
       }
     } catch (e) {
-      console.warn('Could not write watchlist meta to localStorage:', e);
+      console.warn(`Could not write ${label} to localStorage:`, e);
     }
   }
 }

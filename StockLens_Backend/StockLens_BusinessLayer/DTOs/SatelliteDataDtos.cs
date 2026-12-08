@@ -13,6 +13,8 @@ namespace StockLens_BusinessLayer.DTOs
         public double[] BoundingBox { get; set; } = Array.Empty<double>();
         public double[]? PlantCoreBoundingBox { get; set; }
         public double[]? ControlBoundingBox { get; set; }
+        public string? PortCode { get; set; }
+        public double[]? MaritimeZoneBoundingBox { get; set; }
         public string SecondarySignal { get; set; } = "None";
         public double? CenterLon { get; set; }
         public double? CenterLat { get; set; }
@@ -261,5 +263,62 @@ namespace StockLens_BusinessLayer.DTOs
         public string CompanySymbol { get; set; } = string.Empty;
         public DateTime ExportedAtUtc { get; set; } = DateTime.UtcNow;
         public List<SatelliteSiteExportRowDto> Rows { get; set; } = new();
+    }
+
+    public class PortVesselDto
+    {
+        public string Mmsi { get; set; } = string.Empty;
+        public string Imo { get; set; } = string.Empty;
+        public string ShipName { get; set; } = string.Empty;
+        public string ShipType { get; set; } = string.Empty;
+        public string Flag { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Destination { get; set; } = string.Empty;
+        public string Eta { get; set; } = string.Empty;
+        public string ArrivalTime { get; set; } = string.Empty;
+        public string BerthName { get; set; } = string.Empty;
+        public double? Longitude { get; set; }
+        public double? Latitude { get; set; }
+        public double? SpeedKnots { get; set; }
+        public double? Course { get; set; }
+        public double? Heading { get; set; }
+        public double? Draught { get; set; }
+        public double? Dwt { get; set; }
+        public string LastUpdatedUtc { get; set; } = string.Empty;
+    }
+
+    public class PortMaritimeTrafficDto
+    {
+        public string SiteId { get; set; } = string.Empty;
+        public string SiteName { get; set; } = string.Empty;
+        public string PortName { get; set; } = string.Empty;
+        public string PortCode { get; set; } = string.Empty;
+        public bool IsConfigured { get; set; }
+        public string? ErrorMessage { get; set; }
+        public int TotalInbound { get; set; }
+        public int TotalBerthed { get; set; }
+        public int TotalAnchored { get; set; }
+        public int TotalPassing { get; set; }
+        public List<PortVesselDto> ExpectedArrivals { get; set; } = new();
+        public List<PortVesselDto> BerthedVessels { get; set; } = new();
+        public List<PortVesselDto> AnchoredVessels { get; set; } = new();
+        public List<PortVesselDto> PassingVessels { get; set; } = new();
+        public List<PortDailySummaryDto> DailySummaries { get; set; } = new();
+        public DateTime FetchedAtUtc { get; set; } = DateTime.UtcNow;
+    }
+
+    public class PortDailySummaryDto
+    {
+        public string Date { get; set; } = string.Empty;
+        public string DateLabel { get; set; } = string.Empty;
+        public int SnapshotsCount { get; set; }
+        public int TotalUniqueShips { get; set; }
+        public int ArrivedCount { get; set; }
+        public int DepartedCount { get; set; }
+        public int UniqueBerthed { get; set; }
+        public int UniqueAnchored { get; set; }
+        public int UniqueInbound { get; set; }
+        public int UniquePassing { get; set; }
+        public DateTime? LastSnapshotUtc { get; set; }
     }
 }

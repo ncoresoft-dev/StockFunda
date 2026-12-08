@@ -19,7 +19,7 @@
     </div>
 
     <!-- Live Status / Disconnected Badge -->
-    <div class="flow-controls-group">
+    <div>
       <div *ngIf="!errorMessage()" class="live-status-badge">
         <span class="live-pulse-dot"></span>
         <span class="live-text">Live data</span>
@@ -51,7 +51,7 @@
   <!-- Loading State -->
   <div *ngIf="isLoading()" class="flow-loading-stage">
     <div class="flow-spinner"></div>
-    <span class="loading-label">Calculating real-time institutional flow...</span>
+    <span>Calculating real-time institutional flow...</span>
   </div>
 
   <!-- Error State (Shown when API fails or gives no response) -->
@@ -129,7 +129,7 @@
         </defs>
 
         <!-- 1. DYNAMIC FLOWING STRANDS (Rendered FIRST so horizontal lines pass BEHIND the vertical lines) -->
-        <g class="strands-layer">
+        <g>
           <g *ngFor="let s of flowStrands()">
             <!-- Ambient Background Path -->
             <path [attr.d]="s.pathD" fill="none" [attr.stroke]="s.targetType === 'inflow' ? '#22c55e' : '#ef4444'"

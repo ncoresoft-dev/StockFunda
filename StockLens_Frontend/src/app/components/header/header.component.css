@@ -17,37 +17,7 @@
   z-index: 1000;
 }
 
-/* ==========================================================================
-   Top Animated Cyber Reload Progress Bar
-   ========================================================================== */
-.top-reload-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #38bdf8, #818cf8, #3b82f6, #06b6d4, #38bdf8);
-  background-size: 200% 100%;
-  z-index: 9999;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.top-reload-bar.active {
-  opacity: 1;
-  animation: reloadBarSlide 1.2s infinite linear;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.8), 0 0 20px rgba(59, 130, 246, 0.5);
-}
-
-@keyframes reloadBarSlide {
-  0% {
-    background-position: 100% 0;
-  }
-  100% {
-    background-position: -100% 0;
-  }
-}
+/* .top-reload-bar styles moved to global styles.css */
 
 /* ==========================================================================
    Main Header Container (.cockpit-header)
@@ -488,6 +458,7 @@
 }
 
 .nav-reports-btn,
+.nav-transcripts-btn,
 .nav-satellite-btn,
 .nav-sectors-btn,
 .nav-compare-btn,
@@ -498,6 +469,7 @@
 }
 
 .nav-reports-btn:hover,
+.nav-transcripts-btn:hover,
 .nav-satellite-btn:hover,
 .nav-sectors-btn:hover,
 .nav-compare-btn:hover,
@@ -508,6 +480,7 @@
 }
 
 .nav-reports-btn.active,
+.nav-transcripts-btn.active,
 .nav-satellite-btn.active,
 .nav-sectors-btn.active,
 .nav-compare-btn.active,
@@ -750,6 +723,9 @@
 :host-context(.light-theme) .nav-reports-btn,
 :host-context([data-theme="light"]) .nav-reports-btn,
 .cockpit-header.light-theme .nav-reports-btn,
+:host-context(.light-theme) .nav-transcripts-btn,
+:host-context([data-theme="light"]) .nav-transcripts-btn,
+.cockpit-header.light-theme .nav-transcripts-btn,
 :host-context(.light-theme) .nav-satellite-btn,
 :host-context([data-theme="light"]) .nav-satellite-btn,
 .cockpit-header.light-theme .nav-satellite-btn,
@@ -774,6 +750,9 @@
 :host-context(.light-theme) .nav-reports-btn:hover,
 :host-context([data-theme="light"]) .nav-reports-btn:hover,
 .cockpit-header.light-theme .nav-reports-btn:hover,
+:host-context(.light-theme) .nav-transcripts-btn:hover,
+:host-context([data-theme="light"]) .nav-transcripts-btn:hover,
+.cockpit-header.light-theme .nav-transcripts-btn:hover,
 :host-context(.light-theme) .nav-satellite-btn:hover,
 :host-context([data-theme="light"]) .nav-satellite-btn:hover,
 .cockpit-header.light-theme .nav-satellite-btn:hover,
@@ -797,6 +776,9 @@
 :host-context(.light-theme) .nav-reports-btn.active,
 :host-context([data-theme="light"]) .nav-reports-btn.active,
 .cockpit-header.light-theme .nav-reports-btn.active,
+:host-context(.light-theme) .nav-transcripts-btn.active,
+:host-context([data-theme="light"]) .nav-transcripts-btn.active,
+.cockpit-header.light-theme .nav-transcripts-btn.active,
 :host-context(.light-theme) .nav-satellite-btn.active,
 :host-context([data-theme="light"]) .nav-satellite-btn.active,
 .cockpit-header.light-theme .nav-satellite-btn.active,
@@ -910,32 +892,37 @@
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
   .cockpit-header {
     padding: 0 1rem;
-    gap: 1rem;
+    gap: 0.75rem;
+  }
+
+  .header-right {
+    gap: 0.45rem;
+  }
+
+  .nav-satellite-btn,
+  .nav-transcripts-btn,
+  .nav-news-btn,
+  .nav-sectors-btn,
+  .nav-compare-btn {
+    min-width: unset;
+    padding: 0.28rem 0.65rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .cockpit-header {
+    height: auto;
+    min-height: 48px;
+    padding: 8px 1rem;
+    flex-wrap: wrap;
+    gap: 0.65rem;
   }
 
   .brand-tagline {
     display: none;
-  }
-
-  .nav-satellite-btn,
-  .nav-news-btn,
-  .nav-sectors-btn,
-  .nav-compare-btn {
-    min-width: 80px;
-    padding: 0.28rem 0.8rem;
-  }
-}
-
-@media (max-width: 768px) {
-  .cockpit-header {
-    height: auto;
-    min-height: 48px;
-    padding: 8px 0.85rem;
-    flex-wrap: wrap;
-    gap: 0.6rem;
   }
 
   .header-center {
@@ -945,26 +932,51 @@
     flex: 1 1 100%;
   }
 
-  .brand-title {
-    font-size: 1.2rem;
+  .header-right {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .cockpit-header {
+    padding: 8px 0.85rem;
+    gap: 0.55rem;
+  }
+
+  .brand-title,
+  .brand-name {
+    font-size: 1.15rem;
   }
 
   .brand-icon {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
-  .nav-watchlist-btn span,
-  .nav-reports-btn span,
-  .btn-back-home span {
+  .search-shortcut-badge {
+    display: none;
+  }
+
+  .search-input {
+    padding-right: 0.9rem;
+  }
+
+  .nav-watchlist-btn > span:not(.watchlist-pill-count),
+  .nav-reports-btn > span,
+  .sync-all-btn > span,
+  .btn-back-home > span {
     display: none;
   }
 
   .nav-watchlist-btn,
   .nav-reports-btn,
+  .sync-all-btn,
   .btn-back-home {
     padding: 0 8px;
     min-width: unset;
+    height: 32px;
   }
 
   .header-page-tag {
@@ -973,9 +985,22 @@
 }
 
 @media (max-width: 480px) {
+  .cockpit-header {
+    padding: 6px 0.65rem;
+    gap: 0.45rem;
+  }
+
+  .header-left {
+    gap: 0.5rem;
+  }
+
   .header-page-tag,
   .header-divider {
     display: none;
+  }
+
+  .header-right {
+    gap: 0.3rem;
   }
 
   .exchange-btn {

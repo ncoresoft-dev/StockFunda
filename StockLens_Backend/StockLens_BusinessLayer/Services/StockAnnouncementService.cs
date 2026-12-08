@@ -164,54 +164,44 @@ namespace StockLens_BusinessLayer.Services
             return SyncLatestAnnouncementsAsync(3, cancellationToken);
         }
 
-        public async Task<int> SyncLatestAnnouncementsByDaysAsync(int daysBack, CancellationToken cancellationToken = default)
+        public Task<int> SyncLatestAnnouncementsByDaysAsync(int daysBack, CancellationToken cancellationToken = default)
         {
             if (daysBack <= 0) daysBack = 2;
 
-            await _syncLock.WaitAsync(cancellationToken);
-            try
-            {
-                _logger.LogInformation("StockAnnouncementService: Polling corporate announcements from NSE for past {Days} days...", daysBack);
-
-                var istNow = DateTime.UtcNow.AddHours(5.5);
-                var fromDate = istNow.AddDays(-daysBack);
-                var announcements = await _nseClient.FetchAnnouncementsAsync(fromDate, istNow, cancellationToken);
-
-                if (announcements == null || announcements.Count == 0)
-                {
-                    _logger.LogInformation("StockAnnouncementService: 0 corporate announcements received from NSE.");
-                    return 0;
-                }
-
-                var savedCount = await _announcementRepository.SaveAnnouncementsAsync(announcements, cancellationToken);
-                _logger.LogInformation("StockAnnouncementService: Synced {Total} records, persisted {Saved} new records into DB.",
-                    announcements.Count, savedCount);
-
-                _cache.Remove(LastSyncedAtCacheKey);
-                _cache.Remove(CategoriesCacheKey);
-
-                return savedCount;
-            }
-            finally
-            {
-                _syncLock.Release();
-            }
+            return SyncLatestAnnouncementsCoreAsync(
+                istNow => istNow.AddDays(-daysBack),
+                "StockAnnouncementService: Polling corporate announcements from NSE for past {Days} days...",
+                daysBack,
+                cancellationToken);
         }
 
-        public async Task<int> SyncLatestAnnouncementsAsync(int monthsBack, CancellationToken cancellationToken = default)
+        public Task<int> SyncLatestAnnouncementsAsync(int monthsBack, CancellationToken cancellationToken = default)
         {
             if (monthsBack <= 0)
             {
-                return await SyncLatestAnnouncementsByDaysAsync(2, cancellationToken);
+                return SyncLatestAnnouncementsByDaysAsync(2, cancellationToken);
             }
 
+            return SyncLatestAnnouncementsCoreAsync(
+                istNow => istNow.AddMonths(-monthsBack),
+                "StockAnnouncementService: Polling corporate announcements from NSE for past {Months} months...",
+                monthsBack,
+                cancellationToken);
+        }
+
+        private async Task<int> SyncLatestAnnouncementsCoreAsync(
+            Func<DateTime, DateTime> getFromDate,
+            string pollingLogTemplate,
+            int lookbackValue,
+            CancellationToken cancellationToken)
+        {
             await _syncLock.WaitAsync(cancellationToken);
             try
             {
-                _logger.LogInformation("StockAnnouncementService: Polling corporate announcements from NSE for past {Months} months...", monthsBack);
+                _logger.LogInformation(pollingLogTemplate, lookbackValue);
 
                 var istNow = DateTime.UtcNow.AddHours(5.5);
-                var fromDate = istNow.AddMonths(-monthsBack);
+                var fromDate = getFromDate(istNow);
                 var announcements = await _nseClient.FetchAnnouncementsAsync(fromDate, istNow, cancellationToken);
 
                 if (announcements == null || announcements.Count == 0)

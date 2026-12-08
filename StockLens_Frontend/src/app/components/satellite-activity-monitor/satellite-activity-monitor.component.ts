@@ -17,7 +17,9 @@ import {
   FurnaceHeatSeries,
   SatelliteSyncStatus,
   DetectedFacilityObject,
-  SatelliteDetectionResponse
+  SatelliteDetectionResponse,
+  PortMaritimeTraffic,
+  PortVessel
 } from '../../models/satellite-activity.model';
 
 declare var mapboxgl: any;
@@ -91,7 +93,40 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
   hasFurnaceHeat = computed<boolean>(() =>
     (this.selectedSite().secondarySignal || 'None').trim().toLowerCase() === 'furnaceheat'
   );
+  isPortSite = computed<boolean>(() => {
+    const site = this.selectedSite();
+    const sec = (site.sector || '').trim().toLowerCase();
+    return sec.includes('port') || site.id === 'adaniports-mundra' || !!site.portCode;
+  });
   activeSignalTab = signal<'no2' | 'furnaceHeat'>('no2');
+
+  // Maritime Port Traffic (ShipFinder AIS for Port Sites)
+  portTraffic = signal<PortMaritimeTraffic | null>(null);
+  portTrafficState = signal<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  portTrafficError = signal<string | null>(null);
+  activePortTab = signal<'inbound' | 'passing' | 'berthed' | 'anchored'>('inbound');
+  portVesselSearch = signal<string>('');
+
+  filteredPortVessels = computed<PortVessel[]>(() => {
+    const traffic = this.portTraffic();
+    if (!traffic) return [];
+    const tab = this.activePortTab();
+    const source =
+      tab === 'inbound' ? traffic.expectedArrivals :
+        tab === 'passing' ? traffic.passingVessels :
+          tab === 'berthed' ? traffic.berthedVessels :
+            traffic.anchoredVessels;
+    const q = this.portVesselSearch().trim().toLowerCase();
+    if (!q) return source ?? [];
+    return (source ?? []).filter(v =>
+      (v.shipName || '').toLowerCase().includes(q) ||
+      (v.mmsi || '').toLowerCase().includes(q) ||
+      (v.imo || '').toLowerCase().includes(q) ||
+      (v.shipType || '').toLowerCase().includes(q) ||
+      (v.destination || '').toLowerCase().includes(q) ||
+      (v.flag || '').toLowerCase().includes(q)
+    );
+  });
 
   utilizationChartOptions: Highcharts.Options = {};
   updateUtilizationChartFlag = false;
@@ -160,6 +195,7 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
   private readonly detectionLoad$ = new Subject<{ siteId: string; refresh: boolean }>();
   private readonly chartLoad$ = new Subject<{ siteId: string; refresh: boolean }>();
   private readonly heatLoad$ = new Subject<{ siteId: string; refresh: boolean }>();
+  private readonly portTrafficLoad$ = new Subject<{ siteId: string; refresh: boolean }>();
   private streamSubs = new Subscription();
   private syncPollTimer: ReturnType<typeof setInterval> | null = null;
   private heatPollTimer: ReturnType<typeof setTimeout> | null = null;
@@ -341,6 +377,43 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
           this.heatState.set('ready');
         })
     );
+
+    // 5. Independent ShipFinder Port Maritime Traffic stream (for Port Sites like Adani Mundra)
+    this.streamSubs.add(
+      this.portTrafficLoad$
+        .pipe(
+          switchMap(req =>
+            this.satelliteService.getPortTraffic(req.siteId, req.refresh).pipe(
+              map(traffic => ({ req, traffic, error: null as any })),
+              catchError(error => of({ req, traffic: null as PortMaritimeTraffic | null, error }))
+            )
+          )
+        )
+        .subscribe(({ req, traffic, error }) => {
+          if (!this.isCurrentSiteMatch(req.siteId, traffic?.siteId)) {
+            return;
+          }
+          if (error) {
+            this.portTraffic.set(null);
+            this.portTrafficError.set(error?.error?.message || error?.message || 'Failed to load port maritime traffic.');
+            this.portTrafficState.set('error');
+            return;
+          }
+          this.portTraffic.set(traffic);
+          if (traffic && !traffic.isConfigured) {
+            this.portTrafficError.set(traffic.errorMessage || 'ShipFinder API key is not configured.');
+            this.portTrafficState.set('ready');
+            return;
+          }
+          if (traffic && traffic.errorMessage) {
+            this.portTrafficError.set(traffic.errorMessage);
+            this.portTrafficState.set('error');
+            return;
+          }
+          this.portTrafficError.set(null);
+          this.portTrafficState.set('ready');
+        })
+    );
   }
 
   private isCurrentSiteMatch(requestedSiteId: string, responseSiteId?: string | null, responseSymbol?: string | null): boolean {
@@ -470,6 +543,27 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
     if (this.activeSignalTab() === 'furnaceHeat' && this.hasFurnaceHeat()) {
       this.triggerHeatLoad(siteId, refresh);
     }
+    if (this.isPortSite()) {
+      this.triggerPortTrafficLoad(siteId, refresh);
+    } else {
+      this.portTraffic.set(null);
+      this.portTrafficState.set('idle');
+      this.portTrafficError.set(null);
+    }
+  }
+
+  triggerPortTrafficLoad(siteId: string = this.selectedSite().id, refresh: boolean = false): void {
+    this.portTrafficError.set(null);
+    this.portTrafficState.set('loading');
+    this.portTrafficLoad$.next({ siteId, refresh });
+  }
+
+  retryPortTraffic(): void {
+    this.triggerPortTrafficLoad(this.selectedSite().id, true);
+  }
+
+  setActivePortTab(tab: 'inbound' | 'passing' | 'berthed' | 'anchored'): void {
+    this.activePortTab.set(tab);
   }
 
   private triggerImageAndDetectionLoad(siteId: string, refresh: boolean): void {
@@ -796,6 +890,11 @@ export class SatelliteActivityMonitorComponent implements OnInit, AfterViewInit,
     this.chartState.set('loading');
     this.heatState.set('idle');
     this.heatElapsedSeconds.set(0);
+    this.portTraffic.set(null);
+    this.portTrafficState.set('idle');
+    this.portTrafficError.set(null);
+    this.portVesselSearch.set('');
+    this.activePortTab.set('inbound');
     this.activeSignalTab.set('no2');
     this.startChartElapsedTimer();
     this.errorMessage.set(null);

@@ -526,3 +526,20 @@
   background: #0284c7;
   color: #ffffff;
 }
+
+@media (max-width: 640px) {
+  .card-top-bar {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.55rem 0.75rem;
+  }
+
+  .no-bo-range-row {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .breakout-skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -15,14 +15,14 @@
       @if (tickerErrorMessage() && tickerQuotes().length === 0) {
         <div class="ticker-error-box">
           <span class="ticker-error-icon">⚠️</span>
-          <span class="ticker-error-text">{{ tickerErrorMessage() }}</span>
+          <span>{{ tickerErrorMessage() }}</span>
           <button type="button" class="ticker-retry-btn" (click)="loadTickers(true)">Retry</button>
         </div>
       } @else {
         <div class="ticker-track">
           <!-- Overall Market Indicator Pill (Dynamic) -->
           <div *ngIf="tickerOverallChange() as overall" class="ticker-badge-overall" [class.negative]="!overall.isPositive">
-            <span class="up-arrow">{{ overall.isPositive ? '▲' : '▼' }}</span> {{ overall.text }}
+            <span>{{ overall.isPositive ? '▲' : '▼' }}</span> {{ overall.text }}
           </div>
 
           <!-- Dynamic Ticker Quotes from API / DB -->
@@ -68,7 +68,7 @@
       </h1>
       <div class="market-mood-pill" [class]="marketMood().class">
         <span class="pulsing-mood-dot" [class.green]="marketMood().class === 'bullish'" [class.red]="marketMood().class === 'bearish'"></span>
-        <span class="mood-text">Market mood: <strong>{{ marketMood().text }}</strong></span>
+        <span>Market mood: <strong>{{ marketMood().text }}</strong></span>
       </div>
     </div>
 
@@ -127,7 +127,7 @@
   <section class="explore-lens-card">
     <!-- Card Header -->
     <div class="lens-card-header">
-      <div class="lens-title-group">
+      <div>
         <h2 class="lens-title">Explore by lens</h2>
       </div>
     </div>
@@ -147,7 +147,7 @@
     @if (exploreLensErrorMessage() && currentLensItems().length === 0) {
       <div class="explore-lens-error-box" role="alert">
         <span class="lens-error-icon">⚠️</span>
-        <span class="lens-error-text">{{ exploreLensErrorMessage() }}</span>
+        <span>{{ exploreLensErrorMessage() }}</span>
         <button type="button" class="lens-retry-btn" (click)="loadExploreLens(activeLens(), true)">Retry</button>
       </div>
     } @else {
@@ -187,8 +187,8 @@
 
               <!-- Outer Orbit Rings: exactly 3 concentric dotted rings matching the reference image -->
               <circle cx="240" cy="240" r="205" class="orbit-circle outer" />
-              <circle cx="240" cy="240" r="150" class="orbit-circle middle" />
-              <circle cx="240" cy="240" r="95" class="orbit-circle inner" />
+              <circle cx="240" cy="240" r="150" class="orbit-circle" />
+              <circle cx="240" cy="240" r="95" class="orbit-circle" />
 
               <!-- Continuous Rotating Radar Sector Beam (Single unified conical beam matching reference screenshot) -->
               <g class="radar-beam-group">
@@ -225,8 +225,8 @@
               *ngFor="let item of currentLensItems()"
               class="planet-badge"
               [class.focused]="focusedCompany()?.symbol === item.symbol"
-              [style.left.px]="getPlanetLeft(item)"
-              [style.top.px]="getPlanetTop(item)"
+              [style.left.%]="(getPlanetLeft(item) / 480) * 100"
+              [style.top.%]="(getPlanetTop(item) / 480) * 100"
               [style.background]="item.colorBg"
               [style.border-color]="item.colorBorder"
               (click)="focusCompany(item)"
@@ -259,7 +259,7 @@
 
         <!-- Company Header Row -->
         <div class="snapshot-header-row">
-          <div class="snapshot-company-meta">
+          <div>
             <div class="snapshot-logo-title-wrap">
               <div class="snapshot-logo-container" [class.has-logo]="getCompanyLogo(comp)">
                 <img 
@@ -359,7 +359,7 @@
   <!-- ========================================================================= -->
   <!-- Sector Money Rotation (High-level Capital Migration Strip)                -->
   <!-- ========================================================================= -->
-  <section class="money-rotation-section">
+  <section>
     <app-money-rotation></app-money-rotation>
   </section>
 
@@ -617,7 +617,7 @@
           <div class="tooltip-body">
             <div class="tooltip-row">
               <span class="label">CMP (Price):</span>
-              <span class="val font-semibold">{{ tile.formattedPrice }}</span>
+              <span class="val">{{ tile.formattedPrice }}</span>
             </div>
             <div class="tooltip-row">
               <span class="label">Day Change:</span>
@@ -627,11 +627,11 @@
             </div>
             <div class="tooltip-row">
               <span class="label">Market Cap:</span>
-              <span class="val font-semibold">{{ tile.formattedMarketCap }} <span class="sub-val">({{ tile.formattedMarketCapCr }})</span></span>
+              <span class="val">{{ tile.formattedMarketCap }} <span class="sub-val">({{ tile.formattedMarketCapCr }})</span></span>
             </div>
             <div class="tooltip-row">
               <span class="label">Index Weight:</span>
-              <span class="val font-semibold">{{ tile.weightPercent.toFixed(2) }}%</span>
+              <span class="val">{{ tile.weightPercent.toFixed(2) }}%</span>
             </div>
           </div>
           <div class="tooltip-footer">
@@ -663,15 +663,27 @@
   <section class="continue-research-section">
     <!-- White Card Box with Header, Tabs & Responsive Grid -->
     <div class="research-card">
-      <!-- Section Header inside white box: Clock Icon + Title -->
+      <!-- Section Header inside white box: Clock Icon + Title + View All Watchlist Link -->
       <div class="research-section-header">
-        <div class="research-clock-icon-wrapper" aria-hidden="true">
-          <svg class="research-clock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9.5"></circle>
-            <polyline points="12 6.5 12 12 15.5 14"></polyline>
-          </svg>
+        <div class="research-header-title-group">
+          <div class="research-clock-icon-wrapper" aria-hidden="true">
+            <svg class="research-clock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5"></circle>
+              <polyline points="12 6.5 12 12 15.5 14"></polyline>
+            </svg>
+          </div>
+          <h2 class="research-section-title">Continue research</h2>
         </div>
-        <h2 class="research-section-title">Continue research</h2>
+
+        <button
+          *ngIf="activeResearchTab() === 'watchlist'"
+          type="button"
+          class="nifty-map-full-view-btn"
+          (click)="navigateToWatchlist()"
+          title="View full watchlist on NIFTY 50 page"
+        >
+          View all <span class="arrow">→</span>
+        </button>
       </div>
 
       <!-- Pill Tabs Row: Recently viewed (Active) vs My watchlist -->

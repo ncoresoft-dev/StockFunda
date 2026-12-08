@@ -13,7 +13,7 @@ namespace StockLens_API.Controllers
     [ApiController]
     [Route("api/stocks")]
     [Produces("application/json")]
-    public class StockShareholdingController : ControllerBase
+    public class StockShareholdingController : StockApiControllerBase
     {
         private readonly IStockShareholdingService _shareholdingService;
 
@@ -35,50 +35,16 @@ namespace StockLens_API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetShareholdingBySymbol(
+        public Task<IActionResult> GetShareholdingBySymbol(
             [FromQuery] string symbol,
             [FromQuery] string? exchange = "NSE",
             [FromQuery] bool refresh = false,
             CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(symbol))
-            {
-                return BadRequest(new { message = "The 'symbol' query parameter is required." });
-            }
-
-            try
-            {
-                var response = await _shareholdingService.GetShareholdingBySymbolAsync(symbol, exchange, refresh, cancellationToken);
-                return Ok(response);
-            }
-            catch (ArgumentException ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(new { message = ex.Message });
-            }
-            catch (ProviderNotFoundException ex)
-            {
-                return NotFound(new { message = ex.Message, ticker = ex.Ticker });
-            }
-            catch (ProviderRateLimitException ex)
-            {
-                if (ex.RetryAfter.HasValue)
-                {
-                    Response.Headers["Retry-After"] = ((int)ex.RetryAfter.Value.TotalSeconds).ToString();
-                }
-                return StatusCode(StatusCodes.Status429TooManyRequests, new { message = ex.Message });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new
-                {
-                    message = "An error occurred while retrieving shareholding data.",
-                    detail = ex.Message
-                });
-            }
+            return ExecuteSymbolQueryAsync(
+                symbol,
+                "An error occurred while retrieving shareholding data.",
+                () => _shareholdingService.GetShareholdingBySymbolAsync(symbol, exchange, refresh, cancellationToken));
         }
     }
 }

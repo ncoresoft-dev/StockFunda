@@ -44,14 +44,40 @@ namespace StockLens_Infrastructure.ExternalServices.Nse
             _logger = logger;
         }
 
-        public async Task<IReadOnlyList<StockAnnouncement>> FetchAnnouncementsAsync(
+        public Task<IReadOnlyList<StockAnnouncement>> FetchAnnouncementsAsync(
             DateTime? fromDate = null,
             DateTime? toDate = null,
             CancellationToken cancellationToken = default)
         {
+            var queryUrl = BuildRequestUrl(fromDate, toDate, symbol: null);
+            return FetchFromNseUrlAsync(queryUrl, cancellationToken);
+        }
+
+        public Task<IReadOnlyList<StockAnnouncement>> FetchAnnouncementsBySymbolAsync(
+            string symbol,
+            DateTime? fromDate = null,
+            DateTime? toDate = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(symbol))
+            {
+                return Task.FromResult<IReadOnlyList<StockAnnouncement>>(Array.Empty<StockAnnouncement>());
+            }
+
+            var istNow = DateTime.UtcNow.AddHours(5.5);
+            var effectiveFrom = fromDate ?? istNow.AddYears(-1);
+            var effectiveTo = toDate ?? istNow;
+
+            var queryUrl = BuildRequestUrl(effectiveFrom, effectiveTo, symbol.Trim().ToUpperInvariant());
+            return FetchFromNseUrlAsync(queryUrl, cancellationToken);
+        }
+
+        private async Task<IReadOnlyList<StockAnnouncement>> FetchFromNseUrlAsync(
+            string queryUrl,
+            CancellationToken cancellationToken)
+        {
             await EnsureSessionPrimedAsync(cancellationToken);
 
-            var queryUrl = BuildRequestUrl(fromDate, toDate);
             _logger.LogInformation("NseAnnouncementClient: Fetching corporate announcements from {Url}", queryUrl);
 
             using var request = new HttpRequestMessage(HttpMethod.Get, queryUrl);
@@ -215,7 +241,7 @@ namespace StockLens_Infrastructure.ExternalServices.Nse
             };
         }
 
-        private static string BuildRequestUrl(DateTime? fromDate, DateTime? toDate)
+        private static string BuildRequestUrl(DateTime? fromDate, DateTime? toDate, string? symbol)
         {
             // Default to today's date in IST (UTC + 5:30) if not specified
             var istNow = DateTime.UtcNow.AddHours(5.5);
@@ -225,7 +251,13 @@ namespace StockLens_Infrastructure.ExternalServices.Nse
             var fromStr = from.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
             var toStr = to.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
 
-            return $"{AnnouncementsUrl}&from_date={fromStr}&to_date={toStr}";
+            var url = $"{AnnouncementsUrl}&from_date={fromStr}&to_date={toStr}";
+            if (!string.IsNullOrWhiteSpace(symbol))
+            {
+                url += $"&symbol={Uri.EscapeDataString(symbol)}";
+            }
+
+            return url;
         }
 
         private static DateTime? ParseDateTime(string? sortDate, string? anDt, string? exchdisstime)

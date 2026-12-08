@@ -25,146 +25,81 @@ export class StockIndexService {
    * Returns NIFTY 50 constituent companies for the UI
    */
   getNifty50List(forceRefresh = false): Observable<Nifty50StockItem[]> {
-    if (!forceRefresh && this.cachedNifty50List && this.cachedNifty50List.length > 0) {
-      return of(this.cachedNifty50List);
-    }
-
-    if (!forceRefresh && this.inFlightNifty50$) {
-      return this.inFlightNifty50$;
-    }
-
-    this.inFlightNifty50$ = this.http.get<any[]>(`${this.apiUrl}/nifty-50`).pipe(
-      map(data => {
-        const mapped = (data || []).map(item => ({
-          symbol: item.symbol,
-          companyName: item.companyName || item.company_name,
-          sector: item.sector,
-          logoUrl: item.logoUrl || item.logo_url,
-          websiteUrl: item.websiteUrl || item.website_url,
-          price: item.price,
-          marketCap: item.marketCap ?? item.market_cap,
-          profitGrowthYoy: item.profitGrowthYoy ?? item.profit_growth_yoy,
-          weightagePercentage: item.weightagePercentage ?? item.weightage_percentage,
-          exchange: 'NSE'
-        } as Nifty50StockItem));
-
-        const totalCap = mapped.reduce((sum, s) => sum + (s.marketCap || 0), 0);
-        if (totalCap > 0) {
-          mapped.forEach(s => {
-            if (s.weightagePercentage === undefined && s.marketCap) {
-              s.weightagePercentage = Math.round(((s.marketCap) / totalCap) * 10000) / 100;
-            }
-          });
-        }
-        return mapped;
-      }),
-      tap(mappedData => {
-        this.cachedNifty50List = mappedData;
-        this.inFlightNifty50$ = null;
-      }),
-      catchError(error => {
-        console.error('Error fetching Nifty 50 companies:', error);
-        this.inFlightNifty50$ = null;
-        return of(this.cachedNifty50List || []);
-      }),
-      shareReplay(1)
-    );
-
-    return this.inFlightNifty50$;
+    return this.fetchIndexList({
+      endpoint: 'nifty-50',
+      exchange: 'NSE',
+      enrichFromNifty50: false,
+      errorLabel: 'Nifty 50',
+      getCached: () => this.cachedNifty50List,
+      setCached: (data) => { this.cachedNifty50List = data; },
+      getInFlight: () => this.inFlightNifty50$,
+      setInFlight: (obs) => { this.inFlightNifty50$ = obs; }
+    }, forceRefresh);
   }
 
   /**
    * Returns BSE SENSEX constituent companies for the UI
    */
   getSensexList(forceRefresh = false): Observable<Nifty50StockItem[]> {
-    if (!forceRefresh && this.cachedSensexList && this.cachedSensexList.length > 0) {
-      return of(this.cachedSensexList);
-    }
-
-    if (!forceRefresh && this.inFlightSensex$) {
-      return this.inFlightSensex$;
-    }
-
-    this.inFlightSensex$ = this.http.get<any[]>(`${this.apiUrl}/sensex`).pipe(
-      map(data => {
-        const mapped = (data || []).map(item => ({
-          symbol: item.symbol,
-          companyName: item.companyName || item.company_name,
-          sector: item.sector || 'Equities',
-          logoUrl: item.logoUrl || item.logo_url,
-          websiteUrl: item.websiteUrl || item.website_url,
-          price: item.price,
-          marketCap: item.marketCap ?? item.market_cap,
-          profitGrowthYoy: item.profitGrowthYoy ?? item.profit_growth_yoy,
-          weightagePercentage: item.weightagePercentage ?? item.weightage_percentage,
-          exchange: 'BSE'
-        } as Nifty50StockItem));
-
-        if (this.cachedNifty50List && this.cachedNifty50List.length > 0) {
-          const niftyMap = new Map(this.cachedNifty50List.map(s => [s.symbol.toUpperCase(), s]));
-          mapped.forEach(s => {
-            const nStock = niftyMap.get(s.symbol.toUpperCase());
-            if (nStock) {
-              if (s.price == null && nStock.price != null) s.price = nStock.price;
-              if (s.marketCap == null && nStock.marketCap != null) s.marketCap = nStock.marketCap;
-              if (!s.logoUrl && nStock.logoUrl) s.logoUrl = nStock.logoUrl;
-            }
-          });
-        }
-
-        const totalCap = mapped.reduce((sum, s) => sum + (s.marketCap || 0), 0);
-        if (totalCap > 0) {
-          mapped.forEach(s => {
-            if (s.weightagePercentage === undefined && s.marketCap) {
-              s.weightagePercentage = Math.round(((s.marketCap) / totalCap) * 10000) / 100;
-            }
-          });
-        }
-        return mapped;
-      }),
-      tap(mappedData => {
-        this.cachedSensexList = mappedData;
-        this.inFlightSensex$ = null;
-      }),
-      catchError(error => {
-        console.error('Error fetching BSE Sensex companies:', error);
-        this.inFlightSensex$ = null;
-        return of(this.cachedSensexList || []);
-      }),
-      shareReplay(1)
-    );
-
-    return this.inFlightSensex$;
+    return this.fetchIndexList({
+      endpoint: 'sensex',
+      defaultSector: 'Equities',
+      exchange: 'BSE',
+      enrichFromNifty50: true,
+      errorLabel: 'BSE Sensex',
+      getCached: () => this.cachedSensexList,
+      setCached: (data) => { this.cachedSensexList = data; },
+      getInFlight: () => this.inFlightSensex$,
+      setInFlight: (obs) => { this.inFlightSensex$ = obs; }
+    }, forceRefresh);
   }
 
   /**
    * Returns NIFTY BANK constituent companies for the UI
    */
   getBankNiftyList(forceRefresh = false): Observable<Nifty50StockItem[]> {
-    if (!forceRefresh && this.cachedBankNiftyList && this.cachedBankNiftyList.length > 0) {
-      return of(this.cachedBankNiftyList);
+    return this.fetchIndexList({
+      endpoint: 'bank-nifty',
+      defaultSector: 'Financial Services',
+      exchange: 'NSE',
+      enrichFromNifty50: true,
+      errorLabel: 'Bank Nifty',
+      getCached: () => this.cachedBankNiftyList,
+      setCached: (data) => { this.cachedBankNiftyList = data; },
+      getInFlight: () => this.inFlightBankNifty$,
+      setInFlight: (obs) => { this.inFlightBankNifty$ = obs; }
+    }, forceRefresh);
+  }
+
+  private fetchIndexList(
+    config: {
+      endpoint: string;
+      defaultSector?: string;
+      exchange: 'NSE' | 'BSE';
+      enrichFromNifty50: boolean;
+      errorLabel: string;
+      getCached: () => Nifty50StockItem[] | null;
+      setCached: (data: Nifty50StockItem[]) => void;
+      getInFlight: () => Observable<Nifty50StockItem[]> | null;
+      setInFlight: (obs: Observable<Nifty50StockItem[]> | null) => void;
+    },
+    forceRefresh: boolean
+  ): Observable<Nifty50StockItem[]> {
+    const cached = config.getCached();
+    if (!forceRefresh && cached && cached.length > 0) {
+      return of(cached);
     }
 
-    if (!forceRefresh && this.inFlightBankNifty$) {
-      return this.inFlightBankNifty$;
+    const inFlight = config.getInFlight();
+    if (!forceRefresh && inFlight) {
+      return inFlight;
     }
 
-    this.inFlightBankNifty$ = this.http.get<any[]>(`${this.apiUrl}/bank-nifty`).pipe(
+    const request$ = this.http.get<any[]>(`${this.apiUrl}/${config.endpoint}`).pipe(
       map(data => {
-        const mapped = (data || []).map(item => ({
-          symbol: item.symbol,
-          companyName: item.companyName || item.company_name,
-          sector: item.sector || 'Financial Services',
-          logoUrl: item.logoUrl || item.logo_url,
-          websiteUrl: item.websiteUrl || item.website_url,
-          price: item.price,
-          marketCap: item.marketCap ?? item.market_cap,
-          profitGrowthYoy: item.profitGrowthYoy ?? item.profit_growth_yoy,
-          weightagePercentage: item.weightagePercentage ?? item.weightage_percentage,
-          exchange: 'NSE'
-        } as Nifty50StockItem));
+        const mapped = (data || []).map(item => this.mapToStockItem(item, config.exchange, config.defaultSector));
 
-        if (this.cachedNifty50List && this.cachedNifty50List.length > 0) {
+        if (config.enrichFromNifty50 && this.cachedNifty50List && this.cachedNifty50List.length > 0) {
           const niftyMap = new Map(this.cachedNifty50List.map(s => [s.symbol.toUpperCase(), s]));
           mapped.forEach(s => {
             const nStock = niftyMap.get(s.symbol.toUpperCase());
@@ -176,29 +111,49 @@ export class StockIndexService {
           });
         }
 
-        const totalCap = mapped.reduce((sum, s) => sum + (s.marketCap || 0), 0);
-        if (totalCap > 0) {
-          mapped.forEach(s => {
-            if (s.weightagePercentage === undefined && s.marketCap) {
-              s.weightagePercentage = Math.round(((s.marketCap) / totalCap) * 10000) / 100;
-            }
-          });
-        }
+        this.computeWeightages(mapped);
         return mapped;
       }),
       tap(mappedData => {
-        this.cachedBankNiftyList = mappedData;
-        this.inFlightBankNifty$ = null;
+        config.setCached(mappedData);
+        config.setInFlight(null);
       }),
       catchError(error => {
-        console.error('Error fetching Bank Nifty companies:', error);
-        this.inFlightBankNifty$ = null;
-        return of(this.cachedBankNiftyList || []);
+        console.error(`Error fetching ${config.errorLabel} companies:`, error);
+        config.setInFlight(null);
+        return of(config.getCached() || []);
       }),
       shareReplay(1)
     );
 
-    return this.inFlightBankNifty$;
+    config.setInFlight(request$);
+    return request$;
+  }
+
+  private mapToStockItem(item: any, exchange: string, defaultSector?: string): Nifty50StockItem {
+    return {
+      symbol: item.symbol,
+      companyName: item.companyName || item.company_name,
+      sector: defaultSector ? (item.sector || defaultSector) : item.sector,
+      logoUrl: item.logoUrl || item.logo_url,
+      websiteUrl: item.websiteUrl || item.website_url,
+      price: item.price,
+      marketCap: item.marketCap ?? item.market_cap,
+      profitGrowthYoy: item.profitGrowthYoy ?? item.profit_growth_yoy,
+      weightagePercentage: item.weightagePercentage ?? item.weightage_percentage,
+      exchange
+    } as Nifty50StockItem;
+  }
+
+  private computeWeightages(mapped: Nifty50StockItem[]): void {
+    const totalCap = mapped.reduce((sum, s) => sum + (s.marketCap || 0), 0);
+    if (totalCap > 0) {
+      mapped.forEach(s => {
+        if (s.weightagePercentage === undefined && s.marketCap) {
+          s.weightagePercentage = Math.round((s.marketCap / totalCap) * 10000) / 100;
+        }
+      });
+    }
   }
 
   /**

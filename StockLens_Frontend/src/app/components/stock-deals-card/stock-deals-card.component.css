@@ -130,7 +130,7 @@
 /* Card Grid Layout */
 .deals-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 12px;
   max-height: 440px;
   /* Limits before scrolling */
@@ -139,7 +139,7 @@
   /* Space for scrollbar */
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .deals-grid {
     grid-template-columns: 1fr;
   }
@@ -253,32 +253,6 @@
   color: #e2e8f0;
   /* Dimmed white values */
   white-space: nowrap;
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  grid-column: 1 / -1;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px dashed rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  text-align: center;
-}
-
-.empty-state-icon {
-  width: 42px;
-  height: 42px;
-  margin-bottom: 12px;
-  color: #475569;
-}
-
-.empty-state-text {
-  font-size: 14px;
-  font-weight: 500;
-  color: #94a3b8;
 }
 
 /* Error State (Matched with Technical Analysis) */

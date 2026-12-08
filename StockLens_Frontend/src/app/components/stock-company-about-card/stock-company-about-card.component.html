@@ -1,4 +1,4 @@
-<div class="company-about-card growth-insights-card" [class.light-mode]="isLightTheme">
+<div class="company-about-card" [class.light-mode]="isLightTheme">
   <div class="card-section-block annual-report-block">
 
     <!-- Top Header Bar -->
@@ -113,7 +113,7 @@
             add it to your dashboard.' }}</span>
         </div>
       </div>
-      <div class="not-avail-actions">
+      <div>
         @if (authService.isAdmin()) {
         <button type="button" class="btn-admin-action-inline" (click)="openAdminModal()">
           <span>➕ Add Report (Admin)</span>
@@ -143,7 +143,7 @@
     @if (!isReportLoading() && !annualReportResponse()?.insights && annualReportResponse()?.extractionStatus !==
     'NotAvailable' && annualReportResponse()?.extractionStatus !== 'Requested') {
     <div class="ar-info-box pending-box">
-      <div class="pending-text">
+      <div>
         <strong>Annual report filing record present.</strong> Click 'OFFICIAL PDF' above to inspect the filing, or
         request Admin to run deep Gemini extraction.
       </div>
@@ -257,7 +257,7 @@
           </div>
 
           <!-- Source Traceability Action -->
-          <div class="footer-source-actions">
+          <div>
             @if (item.sourceText || item.sourcePage) {
             <button type="button" class="source-inspect-btn" (click)="openSourceSnippet(item)"
               title="Verify source excerpt in Annual Report">

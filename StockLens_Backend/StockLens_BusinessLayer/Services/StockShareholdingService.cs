@@ -54,13 +54,7 @@ namespace StockLens_BusinessLayer.Services
             bool forceRefresh = false,
             CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(symbol))
-            {
-                throw new ArgumentException("Stock symbol is required.", nameof(symbol));
-            }
-
-            var cleanSymbol = symbol.Trim().ToUpperInvariant();
-            var cleanExchange = string.IsNullOrWhiteSpace(exchange) ? "NSE" : exchange.Trim().ToUpperInvariant();
+            var (cleanSymbol, cleanExchange) = Helpers.StockSymbolHelper.NormalizeSymbolAndExchange(symbol, exchange);
 
             var stock = await _stockRepository.GetOrCreateStockAsync(cleanSymbol, cleanExchange, cancellationToken: cancellationToken);
 

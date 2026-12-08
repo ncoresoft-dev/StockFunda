@@ -19,5 +19,14 @@ namespace StockLens_Infrastructure.ExternalServices.Nse
             DateTime? fromDate = null,
             DateTime? toDate = null,
             CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Fetches corporate announcements for a specific NSE stock symbol.
+        /// </summary>
+        Task<IReadOnlyList<StockAnnouncement>> FetchAnnouncementsBySymbolAsync(
+            string symbol,
+            DateTime? fromDate = null,
+            DateTime? toDate = null,
+            CancellationToken cancellationToken = default);
     }
 }

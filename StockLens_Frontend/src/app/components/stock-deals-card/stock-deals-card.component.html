@@ -53,7 +53,7 @@
   </div>
 
   <!-- EXPANDED CONTENT WRAPPER (Visible when deals exist) -->
-  <div class="deals-content-body" *ngIf="dealsData && !loading && !error && hasAnyDeals">
+  <div *ngIf="dealsData && !loading && !error && hasAnyDeals">
     <!-- TABS SECTION -->
     <div class="tabs-wrapper">
       <div class="tabs-container">

@@ -8,6 +8,7 @@ using StockLens_DataLayer.Entities;
 using StockLens_DataLayer.Interfaces;
 using StockLens_Infrastructure.ExternalServices.Copernicus;
 using StockLens_Infrastructure.ExternalServices.Mapbox;
+using StockLens_Infrastructure.ExternalServices.ShipFinder;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -25,6 +26,8 @@ namespace StockLens_BusinessLayer.Services
         private readonly ISentinelHubClient _sentinelHubClient;
         private readonly ISatelliteDetectionService _satelliteDetectionService;
         private readonly IMapboxStaticMapService? _mapboxService;
+        private readonly IShipFinderClient? _shipFinderClient;
+        private readonly IPortVesselSnapshotRepository? _portSnapshotRepository;
         private readonly ISatelliteEmissionRepository? _emissionRepository;
         private readonly ISatelliteSyncManager? _syncManager;
         private readonly SentinelHubSettings _settings;
@@ -36,6 +39,7 @@ namespace StockLens_BusinessLayer.Services
         private static readonly TimeSpan ImageCacheDuration = TimeSpan.FromHours(1);
         private static readonly TimeSpan OverlayCacheDuration = TimeSpan.FromMinutes(30);
         private static readonly TimeSpan DetectionCacheDuration = TimeSpan.FromHours(24);
+        private static readonly TimeSpan PortTrafficCacheDuration = TimeSpan.FromMinutes(5);
         private const int OverlayTotalWindowMonths = 24;
         private const int OverlayDisplayMonths = 12;
 
@@ -44,6 +48,8 @@ namespace StockLens_BusinessLayer.Services
             ISentinelHubClient sentinelHubClient,
             ISatelliteDetectionService satelliteDetectionService,
             IMapboxStaticMapService mapboxService,
+            IShipFinderClient? shipFinderClient,
+            IPortVesselSnapshotRepository? portSnapshotRepository,
             ISatelliteEmissionRepository? emissionRepository,
             ISatelliteSyncManager? syncManager,
             IOptions<SentinelHubSettings> settings,
@@ -55,6 +61,8 @@ namespace StockLens_BusinessLayer.Services
             _sentinelHubClient = sentinelHubClient;
             _satelliteDetectionService = satelliteDetectionService;
             _mapboxService = mapboxService;
+            _shipFinderClient = shipFinderClient;
+            _portSnapshotRepository = portSnapshotRepository;
             _emissionRepository = emissionRepository;
             _syncManager = syncManager;
             _settings = settings.Value;
@@ -62,6 +70,21 @@ namespace StockLens_BusinessLayer.Services
             _roboflowSettings = roboflowSettings.Value;
             _memoryCache = memoryCache;
             _logger = logger;
+        }
+
+        public SatelliteDataService(
+            ISentinelHubClient sentinelHubClient,
+            ISatelliteDetectionService satelliteDetectionService,
+            IMapboxStaticMapService mapboxService,
+            ISatelliteEmissionRepository? emissionRepository,
+            ISatelliteSyncManager? syncManager,
+            IOptions<SentinelHubSettings> settings,
+            IOptions<MapboxSettings> mapboxSettings,
+            IOptions<RoboflowSettings> roboflowSettings,
+            IMemoryCache memoryCache,
+            ILogger<SatelliteDataService> logger)
+            : this(sentinelHubClient, satelliteDetectionService, mapboxService, null, null, emissionRepository, syncManager, settings, mapboxSettings, roboflowSettings, memoryCache, logger)
+        {
         }
 
         public SatelliteDataService(
@@ -2160,6 +2183,8 @@ namespace StockLens_BusinessLayer.Services
                 BoundingBox = s.BoundingBox,
                 PlantCoreBoundingBox = s.GetEffectivePlantCoreBoundingBox(),
                 ControlBoundingBox = s.GetPrimaryControlBoundingBox(),
+                PortCode = s.PortCode,
+                MaritimeZoneBoundingBox = s.MaritimeZoneBoundingBox,
                 SecondarySignal = s.HasFurnaceHeatSecondarySignal() ? "FurnaceHeat" : "None",
                 CenterLon = s.CenterLon,
                 CenterLat = s.CenterLat,
@@ -2168,5 +2193,154 @@ namespace StockLens_BusinessLayer.Services
                 MaxCloudCoverage = s.MaxCloudCoverage
             };
         }
+
+        public async Task<PortMaritimeTrafficDto> GetPortMaritimeTrafficAsync(
+            string? siteId = null,
+            bool refresh = false,
+            CancellationToken cancellationToken = default)
+        {
+            var site = ResolveSite(siteId);
+            var cacheKey = $"satellite:port-traffic:{site.Id}";
+
+            if (!refresh && _memoryCache.TryGetValue<PortMaritimeTrafficDto>(cacheKey, out var cached) && cached != null)
+            {
+                return cached;
+            }
+
+            if (_shipFinderClient == null)
+            {
+                return new PortMaritimeTrafficDto
+                {
+                    SiteId = site.Id,
+                    SiteName = site.Name,
+                    PortName = site.Name,
+                    PortCode = site.PortCode ?? "INMUN",
+                    IsConfigured = false,
+                    ErrorMessage = "ShipFinder maritime client is not registered."
+                };
+            }
+
+            var zoneBox = site.MaritimeZoneBoundingBox != null && site.MaritimeZoneBoundingBox.Length == 4
+                ? site.MaritimeZoneBoundingBox
+                : site.BoundingBox;
+
+            var keyword = site.Name.Contains("Mundra", StringComparison.OrdinalIgnoreCase)
+                ? "mundra"
+                : site.Name;
+
+            var raw = await _shipFinderClient.GetPortMaritimeTrafficAsync(
+                keyword,
+                site.PortCode,
+                zoneBox,
+                site.AnchorMmsis,
+                site.CenterLat,
+                site.CenterLon,
+                cancellationToken);
+
+            var dto = new PortMaritimeTrafficDto
+            {
+                SiteId = site.Id,
+                SiteName = site.Name,
+                PortName = raw.PortName,
+                PortCode = raw.PortCode,
+                IsConfigured = raw.IsConfigured,
+                ErrorMessage = raw.ErrorMessage,
+                ExpectedArrivals = raw.ExpectedArrivals.Select(MapVessel).ToList(),
+                BerthedVessels = raw.BerthedVessels.Select(MapVessel).ToList(),
+                AnchoredVessels = raw.AnchoredVessels.Select(MapVessel).ToList(),
+                PassingVessels = raw.PassingVessels.Select(MapVessel).ToList(),
+                FetchedAtUtc = raw.FetchedAtUtc
+            };
+
+            dto.TotalInbound = dto.ExpectedArrivals.Count;
+            dto.TotalBerthed = dto.BerthedVessels.Count;
+            dto.TotalAnchored = dto.AnchoredVessels.Count;
+            dto.TotalPassing = dto.PassingVessels.Count;
+
+            if (_portSnapshotRepository != null && dto.IsConfigured && string.IsNullOrWhiteSpace(dto.ErrorMessage))
+            {
+                try
+                {
+                    var snapshotRows = new List<PortVesselSnapshot>();
+                    void AddRows(IEnumerable<PortVesselDto> list, string category)
+                    {
+                        foreach (var v in list)
+                        {
+                            snapshotRows.Add(new PortVesselSnapshot
+                            {
+                                Mmsi = v.Mmsi,
+                                Imo = v.Imo,
+                                ShipName = v.ShipName,
+                                ShipType = v.ShipType,
+                                Category = category,
+                                Destination = v.Destination,
+                                SpeedKnots = v.SpeedKnots
+                            });
+                        }
+                    }
+
+                    AddRows(dto.ExpectedArrivals, "Inbound");
+                    AddRows(dto.BerthedVessels, "Berthed");
+                    AddRows(dto.AnchoredVessels, "Anchored");
+                    AddRows(dto.PassingVessels, "Passing");
+
+                    await _portSnapshotRepository.SaveSnapshotIfDueAsync(
+                        site.Id,
+                        dto.FetchedAtUtc,
+                        snapshotRows,
+                        TimeSpan.FromMinutes(5),
+                        cancellationToken);
+
+                    var daily = await _portSnapshotRepository.GetDailySummariesAsync(site.Id, 30, cancellationToken);
+                    dto.DailySummaries = daily.Select(d => new PortDailySummaryDto
+                    {
+                        Date = d.Date,
+                        DateLabel = d.DateLabel,
+                        SnapshotsCount = d.SnapshotsCount,
+                        TotalUniqueShips = d.TotalUniqueShips,
+                        ArrivedCount = d.ArrivedCount,
+                        DepartedCount = d.DepartedCount,
+                        UniqueBerthed = d.UniqueBerthed,
+                        UniqueAnchored = d.UniqueAnchored,
+                        UniqueInbound = d.UniqueInbound,
+                        UniquePassing = d.UniquePassing,
+                        LastSnapshotUtc = d.LastSnapshotUtc
+                    }).ToList();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to persist or load daily port summaries for {SiteId}", site.Id);
+                }
+            }
+
+            if (dto.IsConfigured && string.IsNullOrWhiteSpace(dto.ErrorMessage))
+            {
+                _memoryCache.Set(cacheKey, dto, PortTrafficCacheDuration);
+            }
+
+            return dto;
+        }
+
+        private static PortVesselDto MapVessel(ShipFinderVesselRecord v) => new()
+        {
+            Mmsi = v.Mmsi,
+            Imo = v.Imo,
+            ShipName = v.ShipName,
+            ShipType = v.ShipType,
+            Flag = v.Flag,
+            Status = v.Status,
+            Destination = v.Destination,
+            Eta = v.Eta,
+            ArrivalTime = v.ArrivalTime,
+            BerthName = v.BerthName,
+            Longitude = v.Longitude,
+            Latitude = v.Latitude,
+            SpeedKnots = v.SpeedKnots,
+            Course = v.Course,
+            Heading = v.Heading,
+            Draught = v.Draught,
+            Dwt = v.Dwt,
+            LastUpdatedUtc = v.LastUpdatedUtc
+        };
     }
 }

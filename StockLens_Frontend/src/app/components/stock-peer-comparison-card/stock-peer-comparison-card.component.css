@@ -70,11 +70,6 @@
   text-decoration: none;
 }
 
-.breadcrumb-separator {
-  color: #475569;
-  font-size: 0.9rem;
-}
-
 .card-icon-box {
   display: flex;
   align-items: center;
@@ -433,10 +428,6 @@
   color: #94a3b8;
 }
 
-.text-center {
-  text-align: center !important;
-}
-
 /* Custom Scrollbar for Peer Table */
 .peer-table-wrapper::-webkit-scrollbar {
   height: 6px;
@@ -691,7 +682,6 @@
   background: rgba(239, 68, 68, 0.12) !important;
 }
 
-
 /* Action VS Button */
 .col-action {
   width: 48px;
@@ -718,3 +708,12 @@
   color: #030712;
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
 }
+
+@media (max-width: 640px) {
+  .card-top-bar {
+    flex-wrap: wrap;
+    padding: 0.6rem 0.85rem;
+    gap: 0.5rem;
+  }
+
+  }

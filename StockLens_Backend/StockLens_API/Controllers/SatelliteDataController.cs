@@ -162,33 +162,14 @@ namespace StockLens_API.Controllers
         /// </summary>
         [HttpGet("no2-series")]
         [ProducesResponseType(typeof(MonthlyNo2SeriesDto), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetNo2Series(
+        public Task<IActionResult> GetNo2Series(
             [FromQuery] string? siteId = null,
             [FromQuery] int? months = null,
             [FromQuery] bool refresh = false,
             CancellationToken cancellationToken = default)
         {
-            try
-            {
-                var series = await _satelliteDataService.GetMonthlyNo2SeriesAsync(siteId, months, refresh, cancellationToken);
-                return Ok(series);
-            }
-            catch (SentinelHubAuthException ex)
-            {
-                return StatusCode(StatusCodes.Status401Unauthorized, new { error = "CopernicusAuthenticationFailed", message = ex.Message });
-            }
-            catch (SentinelHubStatisticalException ex)
-            {
-                return StatusCode(StatusCodes.Status502BadGateway, new { error = "SentinelHubStatisticalError", message = ex.Message });
-            }
-            catch (InvalidOperationException ex)
-            {
-                return StatusCode(StatusCodes.Status401Unauthorized, new { error = "CopernicusCredentialsMissing", message = ex.Message });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "InternalError", message = ex.Message });
-            }
+            return ExecuteCopernicusSeriesAsync(() =>
+                _satelliteDataService.GetMonthlyNo2SeriesAsync(siteId, months, refresh, cancellationToken));
         }
 
         /// <summary>
@@ -197,14 +178,20 @@ namespace StockLens_API.Controllers
         /// </summary>
         [HttpGet("furnace-heat-series")]
         [ProducesResponseType(typeof(FurnaceHeatSeriesDto), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetFurnaceHeatSeries(
+        public Task<IActionResult> GetFurnaceHeatSeries(
             [FromQuery] string? siteId = null,
             [FromQuery] bool refresh = false,
             CancellationToken cancellationToken = default)
         {
+            return ExecuteCopernicusSeriesAsync(() =>
+                _satelliteDataService.GetMonthlyFurnaceHeatSeriesAsync(siteId, refresh, cancellationToken));
+        }
+
+        private async Task<IActionResult> ExecuteCopernicusSeriesAsync<T>(Func<Task<T>> action)
+        {
             try
             {
-                var series = await _satelliteDataService.GetMonthlyFurnaceHeatSeriesAsync(siteId, refresh, cancellationToken);
+                var series = await action();
                 return Ok(series);
             }
             catch (SentinelHubAuthException ex)
@@ -288,6 +275,32 @@ namespace StockLens_API.Controllers
                 {
                     error = "DetectionFailed",
                     message = $"Facility object detection failed: {ex.Message}"
+                });
+            }
+        }
+
+        /// <summary>
+        /// Retrieves live maritime vessel traffic (inbound arrivals, berthed, anchored, and zone-passing ships) for port sites via ShipFinder AIS.
+        /// </summary>
+        [HttpGet("port-traffic")]
+        [ProducesResponseType(typeof(PortMaritimeTrafficDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetPortTraffic(
+            [FromQuery] string? siteId = null,
+            [FromQuery] bool refresh = false,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var result = await _satelliteDataService.GetPortMaritimeTrafficAsync(siteId, refresh, cancellationToken);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to fetch port maritime traffic for site {SiteId}", siteId);
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    error = "PortTrafficFailed",
+                    message = $"Failed to fetch port maritime traffic: {ex.Message}"
                 });
             }
         }

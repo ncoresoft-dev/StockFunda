@@ -63,7 +63,6 @@ export interface MarketNewsResponse {
   message?: string;
   query: string;
   nextRetryInMinutes?: number;
-  availableCategories?: string[];
 }
 
 export type LoadingState = 'idle' | 'loading' | 'success' | 'empty' | 'error';

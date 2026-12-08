@@ -13,13 +13,6 @@ namespace StockLens_BusinessLayer.DTOs
         public string? Source { get; set; }
     }
 
-    public class ManagementVisionDto
-    {
-        public string? CeoMessage { get; set; }
-        public string? FutureGrowthGuidance { get; set; }
-        public List<string> StrategicPriorities { get; set; } = new();
-    }
-
     public class SegmentHighlightDto
     {
         public string Segment { get; set; } = string.Empty;
@@ -207,11 +200,9 @@ namespace StockLens_BusinessLayer.DTOs
         public List<AnnualReportInsightItemDto> MajorBusinessRisks { get; set; } = new();
 
         // Backward compatibility
-        public ManagementVisionDto? ManagementVision { get; set; }
         public List<string> KeyHighlights { get; set; } = new();
         public List<string> KeyRisks { get; set; } = new();
         public List<SegmentHighlightDto> SegmentPerformance { get; set; } = new();
-        public string? AuditorRemarks { get; set; }
     }
 
     public class StockAnnualReportsResponseDto

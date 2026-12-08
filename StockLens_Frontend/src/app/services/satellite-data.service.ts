@@ -9,7 +9,8 @@ import {
   MonthlyNo2Series,
   FurnaceHeatSeries,
   SatelliteDetectionResponse,
-  SatelliteSyncStatus
+  SatelliteSyncStatus,
+  PortMaritimeTraffic
 } from '../models/satellite-activity.model';
 
 /**
@@ -97,5 +98,13 @@ export class SatelliteDataService {
       params = params.set('siteId', siteId.trim());
     }
     return this.http.get<SatelliteDetectionResponse>(`${this.baseUrl}/api/satellite/detection`, { params });
+  }
+
+  getPortTraffic(siteId?: string, refresh: boolean = false): Observable<PortMaritimeTraffic> {
+    let params = new HttpParams().set('refresh', refresh.toString());
+    if (siteId && siteId.trim().length > 0) {
+      params = params.set('siteId', siteId.trim());
+    }
+    return this.http.get<PortMaritimeTraffic>(`${this.baseUrl}/api/satellite/port-traffic`, { params });
   }
 }

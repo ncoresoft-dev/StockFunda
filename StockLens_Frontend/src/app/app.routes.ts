@@ -50,6 +50,11 @@ export const routes: Routes = [
     title: 'Companies with Annual Reports — StockLens'
   },
   {
+    path: 'transcripts-calls',
+    loadComponent: () => import('./components/transcripts-calls/transcripts-calls.component').then(m => m.TranscriptsCallsComponent),
+    title: 'Transcripts Calls — StockLens'
+  },
+  {
     path: 'satellite-monitor',
     loadComponent: () => import('./components/satellite-activity-monitor/satellite-activity-monitor.component').then(m => m.SatelliteActivityMonitorComponent),
     title: 'Satellite Activity Monitor — StockLens'

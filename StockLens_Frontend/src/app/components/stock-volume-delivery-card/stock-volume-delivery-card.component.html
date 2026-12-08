@@ -55,7 +55,7 @@
     <div class="delivery-columns-grid">
 
       <!-- ================= Column 1: Day ================= -->
-      <div class="period-card-col col-day">
+      <div class="period-card-col">
         <div class="period-col-header">
           <span class="period-col-title">Day</span>
           @if (getDayTradedVsWeekTrend(); as trend) {
@@ -85,7 +85,7 @@
           <!-- Right Info Stack -->
           <div class="stats-info-stack">
             <!-- 1. PRIMARY HERO: Traded Volume -->
-            <div class="metric-block primary-block">
+            <div class="metric-block">
               <div class="metric-meta-row">
                 <span class="dot-indicator dot-traded"></span>
                 <span class="metric-label">TRADED VOL</span>
@@ -97,7 +97,7 @@
             </div>
 
             <!-- 2. SUB-PRIMARY: Delivery Volume -->
-            <div class="metric-block delivery-block">
+            <div class="metric-block">
               <div class="metric-meta-row">
                 <span class="dot-indicator dot-delivery"></span>
                 <span class="metric-label">DELIVERY VOL</span>
@@ -115,7 +115,7 @@
             </div>
 
             <!-- 3. Delivery % -->
-            <div class="metric-block pct-block">
+            <div class="metric-block">
               <div class="metric-meta-row">
                 <span class="metric-label">DELIVERY %</span>
                 @if (getDayVsWeekPtsDiff(); as pts) {
@@ -136,7 +136,7 @@
       </div>
 
       <!-- ================= Column 2: Week ================= -->
-      <div class="period-card-col col-week">
+      <div class="period-card-col">
         <div class="period-col-header">
           <span class="period-col-title">Week</span>
           @if (getWeekTradedVsMonthTrend(); as trend) {
@@ -166,7 +166,7 @@
           <!-- Right Info Stack -->
           <div class="stats-info-stack">
             <!-- 1. PRIMARY HERO: Traded Volume -->
-            <div class="metric-block primary-block">
+            <div class="metric-block">
               <div class="metric-meta-row">
                 <span class="dot-indicator dot-traded"></span>
                 <span class="metric-label">AVG TRADED / DAY</span>
@@ -178,7 +178,7 @@
             </div>
 
             <!-- 2. SUB-PRIMARY: Delivery Volume -->
-            <div class="metric-block delivery-block">
+            <div class="metric-block">
               <div class="metric-meta-row">
                 <span class="dot-indicator dot-delivery"></span>
                 <span class="metric-label">AVG DELIVERY / DAY</span>
@@ -196,7 +196,7 @@
             </div>
 
             <!-- 3. Delivery % -->
-            <div class="metric-block pct-block">
+            <div class="metric-block">
               <div class="metric-meta-row">
                 <span class="metric-label">DELIVERY %</span>
                 @if (getWeekVsMonthPtsDiff(); as pts) {
@@ -242,7 +242,7 @@
           <!-- Right Info Stack -->
           <div class="stats-info-stack">
             <!-- 1. PRIMARY HERO: Traded Volume -->
-            <div class="metric-block primary-block">
+            <div class="metric-block">
               <div class="metric-meta-row">
                 <span class="dot-indicator dot-traded"></span>
                 <span class="metric-label">AVG TRADED / DAY</span>
@@ -254,7 +254,7 @@
             </div>
 
             <!-- 2. SUB-PRIMARY: Delivery Volume -->
-            <div class="metric-block delivery-block">
+            <div class="metric-block">
               <div class="metric-meta-row">
                 <span class="dot-indicator dot-delivery"></span>
                 <span class="metric-label">AVG DELIVERY / DAY</span>
@@ -266,7 +266,7 @@
             </div>
 
             <!-- 3. Delivery % -->
-            <div class="metric-block pct-block">
+            <div class="metric-block">
               <div class="metric-meta-row">
                 <span class="metric-label">DELIVERY %</span>
               </div>

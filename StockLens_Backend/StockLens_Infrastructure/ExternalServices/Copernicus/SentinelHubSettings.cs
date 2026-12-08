@@ -71,6 +71,21 @@ namespace StockLens_Infrastructure.ExternalServices.Copernicus
         public double[]? HeatControlBoundingBox { get; set; }
 
         /// <summary>
+        /// UN/LOCODE or 5-digit port code for port/logistics sites (e.g. "INMUN" for Adani Mundra Port).
+        /// </summary>
+        public string? PortCode { get; set; }
+
+        /// <summary>
+        /// Optional wider maritime zone bounding box [minLon, minLat, maxLon, maxLat] for AIS VesselsInZone queries.
+        /// </summary>
+        public double[]? MaritimeZoneBoundingBox { get; set; }
+
+        /// <summary>
+        /// Optional list of anchor vessel MMSIs (e.g. permanently stationed port tugs) for ShipFinder VesselsNearby queries.
+        /// </summary>
+        public string[]? AnchorMmsis { get; set; }
+
+        /// <summary>
         /// Secondary experimental signal for this site: "None" | "FurnaceHeat" (default "None").
         /// </summary>
         public string SecondarySignal { get; set; } = "None";

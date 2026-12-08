@@ -505,8 +505,9 @@
 .lens-tabs-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 26px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
 }
 
 .explore-lens-error-box {
@@ -1020,9 +1021,16 @@
 .research-section-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   margin-bottom: 16px;
   padding-left: 0;
+}
+
+.research-header-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .research-clock-icon-wrapper {
@@ -1063,6 +1071,7 @@
 .research-tabs-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 18px;
 }
@@ -1121,7 +1130,7 @@
 
 @media (max-width: 768px) {
   .research-stocks-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     column-gap: 0;
     row-gap: 8px;
   }
@@ -1138,6 +1147,8 @@
   transition: background-color 0.16s ease;
   box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .research-stock-row:hover {
@@ -2252,21 +2263,44 @@
   }
 
   .explore-lens-card {
-    padding: 18px;
+    padding: 16px 14px;
+  }
+
+  .radar-column {
+    padding: 16px 12px;
+    overflow: hidden;
   }
 
   .radar-stage {
-    width: 320px;
-    height: 320px;
+    width: min(300px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .research-card {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+
+  .research-stock-row {
+    gap: 8px;
+  }
+
+  .stock-pricing-col {
+    padding-right: 2px;
   }
 
   .planet-badge {
-    width: 58px;
-    height: 58px;
+    width: 48px;
+    height: 48px;
   }
 
   .planet-name {
-    font-size: 0.65rem;
+    font-size: 0.6rem;
+  }
+
+  .planet-val {
+    font-size: 0.56rem;
   }
 
   .nifty-map-card {

@@ -113,6 +113,9 @@ builder.Services.AddScoped<IStockAnnualReportRepository, StockAnnualReportReposi
 builder.Services.AddScoped<IMarketTickerRepository, MarketTickerRepository>();
 builder.Services.AddScoped<IStockAnnouncementRepository, StockAnnouncementRepository>();
 builder.Services.AddScoped<ISatelliteEmissionRepository, SatelliteEmissionRepository>();
+builder.Services.AddScoped<IPortVesselSnapshotRepository, PortVesselSnapshotRepository>();
+builder.Services.AddScoped<IStockEarningsTranscriptRepository, StockEarningsTranscriptRepository>();
+builder.Services.AddScoped<IStockEarningsTranscriptService, StockEarningsTranscriptService>();
 
 // Register NSE Corporate Announcement Client (reusable singleton with primed cookies)
 builder.Services.AddSingleton<INseAnnouncementClient, NseAnnouncementClient>();
@@ -134,6 +137,7 @@ builder.Services.AddSingleton<IMarketNewsCache, MarketNewsCache>();
 builder.Services.AddScoped<IMarketNewsService, MarketNewsService>();
 builder.Services.AddSingleton<MarketNewsBackgroundService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MarketNewsBackgroundService>());
+builder.Services.AddHostedService<PortTrafficBackgroundService>();
 
 // Register Screener HTTP Client
 builder.Services.Configure<StockLens_Infrastructure.ExternalServices.Screener.ScreenerSettings>(builder.Configuration.GetSection(StockLens_Infrastructure.ExternalServices.Screener.ScreenerSettings.SectionName));
@@ -195,6 +199,27 @@ builder.Services.Configure<StockLens_Infrastructure.ExternalServices.Mapbox.Mapb
 builder.Services.AddHttpClient<StockLens_Infrastructure.ExternalServices.Mapbox.IMapboxStaticMapService, StockLens_Infrastructure.ExternalServices.Mapbox.MapboxStaticMapService>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Register ShipFinder Maritime AIS & Port Intelligence Service
+builder.Services.Configure<StockLens_Infrastructure.ExternalServices.ShipFinder.ShipFinderSettings>(options =>
+{
+    builder.Configuration.GetSection(StockLens_Infrastructure.ExternalServices.ShipFinder.ShipFinderSettings.SectionName).Bind(options);
+    var envShipFinderKey = builder.Configuration["SHIPFINDER_API_KEY"] ?? Environment.GetEnvironmentVariable("SHIPFINDER_API_KEY");
+    if (!string.IsNullOrWhiteSpace(envShipFinderKey))
+    {
+        options.ApiKey = envShipFinderKey;
+    }
+});
+
+var shipFinderConfig = builder.Configuration.GetSection(StockLens_Infrastructure.ExternalServices.ShipFinder.ShipFinderSettings.SectionName)
+    .Get<StockLens_Infrastructure.ExternalServices.ShipFinder.ShipFinderSettings>() ?? new StockLens_Infrastructure.ExternalServices.ShipFinder.ShipFinderSettings();
+
+builder.Services.AddHttpClient<StockLens_Infrastructure.ExternalServices.ShipFinder.IShipFinderClient, StockLens_Infrastructure.ExternalServices.ShipFinder.ShipFinderClient>(client =>
+{
+    var baseUri = !string.IsNullOrWhiteSpace(shipFinderConfig.BaseUrl) ? shipFinderConfig.BaseUrl.TrimEnd('/') + "/" : "https://api.elaneglobal.com/";
+    client.BaseAddress = new Uri(baseUri);
+    client.Timeout = TimeSpan.FromSeconds(shipFinderConfig.TimeoutSeconds > 0 ? shipFinderConfig.TimeoutSeconds : 20);
 });
 
 // Register Business Services

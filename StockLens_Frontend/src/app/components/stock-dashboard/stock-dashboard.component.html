@@ -129,7 +129,7 @@
         </button>
 
         <!-- Tab 11: Annual Report Insights -->
-        <button type="button" class="screener-tab-item tab-reports-item"
+        <button type="button" class="screener-tab-item"
           [class.active]="activeOverviewTab() === 'reports'" (click)="scrollToSection('reports')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tab-icon">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -185,7 +185,7 @@
               }
             </div>
 
-            <div class="hero-title-group">
+            <div>
               <div class="company-title-row">
                 <div class="company-name-star-wrap">
                   <h1 class="company-name-text">{{ getCompanyName() }}</h1>
@@ -200,7 +200,7 @@
                       </polygon>
                     </svg>
                     } @else {
-                    <svg class="star-icon outlined" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                       stroke-width="2">
                       <polygon
                         points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
@@ -287,7 +287,7 @@
             </div>
           </div>
 
-          <div class="hero-right-score">
+          <div>
             @if (getEvaluationVerdict().isLoading) {
             <div class="quick-verdict-pill badge-analyzing" title="Evaluating 23-Metric Comprehensive Scorecard...">
               <div class="verdict-spinner-mini"></div>
@@ -312,7 +312,7 @@
         <!-- Screener Ratios Grid (Left) + About & Key Points (Right) -->
         <div class="screener-overview-grid">
           <!-- Left: Ratios Table (3 columns) -->
-          <div class="screener-ratios-col">
+          <div>
             <div class="screener-ratios-table">
               <!-- Row 1 -->
               <div class="ratio-item">
@@ -435,7 +435,7 @@
           </div>
 
           <!-- Right: ABOUT & KEY POINTS -->
-          <div class="screener-about-col">
+          <div>
             <div class="about-side-box">
               <h4 class="about-side-heading">ABOUT</h4>
               <p class="about-side-desc">{{ getTruncatedAboutText() }}...</p>

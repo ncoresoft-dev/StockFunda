@@ -62,69 +62,42 @@ export class StockCashflowCardComponent {
 
   // --- Borrowings Calculations ---
   getLatestLongTermBorrowings(): number | null {
-    const bs = this.balanceSheet;
-    if (bs && bs.lineItems && bs.lineItems.length > 0) {
-      const item = bs.lineItems.find(i => i.name && (i.name.toLowerCase().includes('long term') || i.name.toLowerCase().includes('long-term')));
-      if (item && item.values && item.values.length > 0) {
-        const nonNullVals = item.values.filter((v): v is number => v !== null && v !== undefined && !isNaN(v));
-        if (nonNullVals.length > 0) return nonNullVals[nonNullVals.length - 1];
-      }
-    }
-    return null;
+    return this.getLatestBorrowings(['long term', 'long-term']);
   }
 
   getLongTermBorrowingsYoY(): number | null {
-    const bs = this.balanceSheet;
-    if (!bs || !bs.lineItems || bs.lineItems.length === 0) return null;
-    const item = bs.lineItems.find(i => i.name && (i.name.toLowerCase().includes('long term') || i.name.toLowerCase().includes('long-term')));
-    if (!item || !item.values || item.values.length < 2) return null;
-
-    const periods = bs.periods || [];
-    const paired: { period: string, val: number }[] = [];
-    for (let i = 0; i < item.values.length; i++) {
-      const v = item.values[i];
-      const p = periods[i] || `P${i}`;
-      if (v !== null && v !== undefined && !isNaN(v)) {
-        const existingIdx = paired.findIndex(x => x.period === p);
-        if (existingIdx >= 0) {
-          paired[existingIdx].val = v;
-        } else {
-          paired.push({ period: p, val: v });
-        }
-      }
-    }
-
-    if (paired.length >= 2) {
-      const latest = paired[paired.length - 1].val;
-      const prev = paired[paired.length - 2].val;
-      if (prev !== 0) {
-        return +(((latest - prev) / Math.abs(prev)) * 100).toFixed(1);
-      } else if (latest > 0) {
-        return 100;
-      } else {
-        return 0;
-      }
-    }
-    return null;
+    return this.getBorrowingsYoY(['long term', 'long-term']);
   }
 
   getLatestShortTermBorrowings(): number | null {
+    return this.getLatestBorrowings(['short term', 'short-term']);
+  }
+
+  getShortTermBorrowingsYoY(): number | null {
+    return this.getBorrowingsYoY(['short term', 'short-term']);
+  }
+
+  private findBorrowingsLineItem(keywords: string[]) {
     const bs = this.balanceSheet;
-    if (bs && bs.lineItems && bs.lineItems.length > 0) {
-      const item = bs.lineItems.find(i => i.name && (i.name.toLowerCase().includes('short term') || i.name.toLowerCase().includes('short-term')));
-      if (item && item.values && item.values.length > 0) {
-        const nonNullVals = item.values.filter((v): v is number => v !== null && v !== undefined && !isNaN(v));
-        if (nonNullVals.length > 0) return nonNullVals[nonNullVals.length - 1];
-      }
+    if (!bs || !bs.lineItems || bs.lineItems.length === 0) return undefined;
+    return bs.lineItems.find(i =>
+      i.name && keywords.some(kw => i.name.toLowerCase().includes(kw))
+    );
+  }
+
+  private getLatestBorrowings(keywords: string[]): number | null {
+    const item = this.findBorrowingsLineItem(keywords);
+    if (item && item.values && item.values.length > 0) {
+      const nonNullVals = item.values.filter((v): v is number => v !== null && v !== undefined && !isNaN(v));
+      if (nonNullVals.length > 0) return nonNullVals[nonNullVals.length - 1];
     }
     return null;
   }
 
-  getShortTermBorrowingsYoY(): number | null {
+  private getBorrowingsYoY(keywords: string[]): number | null {
     const bs = this.balanceSheet;
-    if (!bs || !bs.lineItems || bs.lineItems.length === 0) return null;
-    const item = bs.lineItems.find(i => i.name && (i.name.toLowerCase().includes('short term') || i.name.toLowerCase().includes('short-term')));
-    if (!item || !item.values || item.values.length < 2) return null;
+    const item = this.findBorrowingsLineItem(keywords);
+    if (!bs || !item || !item.values || item.values.length < 2) return null;
 
     const periods = bs.periods || [];
     const paired: { period: string, val: number }[] = [];

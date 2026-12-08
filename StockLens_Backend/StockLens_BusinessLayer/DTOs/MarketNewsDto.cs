@@ -29,13 +29,5 @@ namespace StockLens_BusinessLayer.DTOs
         public string? Message { get; set; }
         public string Query { get; set; } = "Sensex OR Nifty OR \"stock market\"";
         public int NextRetryInMinutes { get; set; }
-        public List<string> AvailableCategories { get; set; } = new()
-        {
-            "All",
-            "Market Indices",
-            "Economy & Policy",
-            "Corporate",
-            "Global Markets"
-        };
     }
 }
